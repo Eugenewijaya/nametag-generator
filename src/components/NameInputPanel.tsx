@@ -1,6 +1,9 @@
 import React from 'react';
 import { ClipboardList, Sparkles, Trash2 } from 'lucide-react';
+import { useScrambleText } from '../hooks/useScrambleText';
+import { useI18n } from '../i18n/useI18n';
 import type { DocumentLayout } from '../types/nametag';
+import { ScrambleText } from './ScrambleText';
 
 interface NameInputPanelProps {
   rawInput: string;
@@ -17,7 +20,12 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
   onClear,
   layout,
 }) => {
+  const { t } = useI18n();
   const hasText = rawInput.trim().length > 0;
+  const placeholderScramble = useScrambleText(t.textareaPlaceholder, 360);
+  const animatedPlaceholder = placeholderScramble.isScrambling
+    ? placeholderScramble.locked + placeholderScramble.scrambled
+    : t.textareaPlaceholder;
 
   return (
     <section className="panel" aria-labelledby="input-section-heading">
@@ -25,7 +33,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
         <div className="panel-title-group">
           <ClipboardList size={16} />
           <h2 id="input-section-heading" className="panel-title">
-            Daftar Nama
+            <ScrambleText text={t.nameListHeading} />
           </h2>
         </div>
 
@@ -35,10 +43,10 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
             type="button"
             className="btn btn-ghost"
             onClick={onFillSample}
-            title="Isi dengan daftar contoh nama"
+            title={t.fillSampleTooltip}
           >
             <Sparkles size={14} />
-            Isi Contoh
+            <ScrambleText text={t.fillSample} />
           </button>
           <button
             id="btn-clear-input"
@@ -46,10 +54,10 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
             className="btn btn-danger-ghost"
             onClick={onClear}
             disabled={!hasText}
-            title="Hapus semua nama"
+            title={t.clearTooltip}
           >
             <Trash2 size={14} />
-            Hapus
+            <ScrambleText text={t.clear} />
           </button>
         </div>
       </div>
@@ -60,41 +68,47 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
           className="name-textarea"
           value={rawInput}
           onChange={(e) => onChangeInput(e.target.value)}
-          placeholder={
-            'Masukkan satu nama per baris...\n\nContoh:\nAndi Pratama\nBudi Santoso\nCitra Maharani\nDewi Anggraini\n\nMendukung copy-paste langsung dari Excel atau Google Sheets.'
-          }
+          placeholder={animatedPlaceholder}
           spellCheck={false}
-          aria-label="Daftar nama satu per baris"
+          aria-label={t.textareaAria}
         />
 
         <p className="input-helper">
-          Satu baris = satu label. Baris kosong &amp; spasi berlebih dibersihkan otomatis.
+          <ScrambleText text={t.inputHelper} />
         </p>
 
-        <div className="stats-grid" aria-label="Ringkasan jumlah label dan halaman">
+        <div className="stats-grid" aria-label={t.statsAria}>
           <div className="stat-box">
             <span id="stat-total-names" className="stat-value">
               {layout.names.length}
             </span>
-            <span className="stat-label">Nama</span>
+            <span className="stat-label">
+              <ScrambleText text={t.statNames} />
+            </span>
           </div>
           <div className="stat-box">
             <span id="stat-total-labels" className="stat-value">
               {layout.totalLabels}
             </span>
-            <span className="stat-label">Label</span>
+            <span className="stat-label">
+              <ScrambleText text={t.statLabels} />
+            </span>
           </div>
           <div className="stat-box">
             <span id="stat-capacity" className="stat-value">
               {layout.metrics.capacityPerPage}
             </span>
-            <span className="stat-label">Per Hal.</span>
+            <span className="stat-label">
+              <ScrambleText text={t.statPerPage} />
+            </span>
           </div>
           <div className="stat-box">
             <span id="stat-total-pages" className="stat-value">
               {layout.totalPages}
             </span>
-            <span className="stat-label">Halaman</span>
+            <span className="stat-label">
+              <ScrambleText text={t.statPages} />
+            </span>
           </div>
         </div>
       </div>

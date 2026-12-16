@@ -13,34 +13,23 @@ import {
   XCircle,
 } from 'lucide-react';
 import { ConfigPanel } from './components/ConfigPanel';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { NameInputPanel } from './components/NameInputPanel';
 import { NametagSheetPreview } from './components/NametagSheetPreview';
+import { ScrambleText } from './components/ScrambleText';
 import { buildDocumentLayout, DEFAULT_PRINT_CONFIG, parseNames } from './engine/layout';
 import { exportLayoutToDocx } from './exporters/docxExporter';
 import { exportLayoutToPdf } from './exporters/pdfExporter';
-import type { PrintConfig } from './types/nametag';
+import { useI18n } from './i18n/useI18n';
+import type { PrintConfig, ValidationIssue } from './types/nametag';
 
-const SAMPLE_NAMES_TEXT = [
-  'Andi Pratama',
-  'Budi Santoso',
-  'Citra Maharani',
-  'Dewi Anggraini',
-  'Eko Nugroho',
-  'Fajar Ramadhan',
-  'Gita Permata',
-  'Hana Salsabila',
-  'Irfan Hakim',
-  'Kirana Putri',
-  'Lutfi Hidayat',
-  'Muhammad Fathan Alfarizi',
-].join('\n');
-
-interface StatusMessage {
-  type: 'success' | 'error';
-  text: string;
-}
+type StatusMessage =
+  | { type: 'success'; kind: 'pdf'; filename: string; labels: number; pages: number }
+  | { type: 'success'; kind: 'docx'; filename: string }
+  | { type: 'error'; kind: 'pdf' | 'docx'; customMessage?: string };
 
 export function App() {
+  const { t } = useI18n();
   const [rawInput, setRawInput] = useState<string>('');
   const [config, setConfig] = useState<PrintConfig>(() => ({
     ...DEFAULT_PRINT_CONFIG,
@@ -85,8 +74,7 @@ export function App() {
 
   const activePage = layout.pages[safePageNumber - 1] ?? null;
 
-  const canExport =
-    layout.metrics.isValid && layout.totalLabels > 0 && exportingType === null;
+  const canExport = layout.metrics.isValid && layout.totalLabels > 0 && exportingType === null;
 
   const handleUpdateConfig = (partial: Partial<PrintConfig>) => {
     setConfig((prev) => ({ ...prev, ...partial }));
@@ -117,11 +105,17 @@ export function App() {
       const filename = await exportLayoutToPdf(layout, config);
       setStatusMessage({
         type: 'success',
-        text: `PDF berhasil diunduh (${filename}) — ${layout.totalLabels} label, ${layout.totalPages} halaman.`,
+        kind: 'pdf',
+        filename,
+        labels: layout.totalLabels,
+        pages: layout.totalPages,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gagal membuat file PDF.';
-      setStatusMessage({ type: 'error', text: msg });
+      setStatusMessage({
+        type: 'error',
+        kind: 'pdf',
+        customMessage: err instanceof Error ? err.message : undefined,
+      });
     } finally {
       setExportingType(null);
     }
@@ -135,15 +129,56 @@ export function App() {
       const filename = await exportLayoutToDocx(layout, config);
       setStatusMessage({
         type: 'success',
-        text: `DOCX berhasil diunduh (${filename}) — siap dibuka & diedit di Microsoft Word.`,
+        kind: 'docx',
+        filename,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gagal membuat file DOCX.';
-      setStatusMessage({ type: 'error', text: msg });
+      setStatusMessage({
+        type: 'error',
+        kind: 'docx',
+        customMessage: err instanceof Error ? err.message : undefined,
+      });
     } finally {
       setExportingType(null);
     }
   };
+
+  const getLocalizedValidationMessage = (issue: ValidationIssue): string => {
+    switch (issue.code) {
+      case 'min_label_size':
+        return t.validationMinLabel;
+      case 'negative_margin':
+        return t.validationNegMargin;
+      case 'negative_gap':
+        return t.validationNegGap;
+      case 'margin_too_large':
+        return t.validationMarginTooLarge(
+          config.paperSize,
+          layout.metrics.paperWidthMm,
+          layout.metrics.paperHeightMm
+        );
+      case 'label_does_not_fit':
+        return t.validationLabelNoFit(
+          config.labelWidthCm,
+          config.labelHeightCm,
+          config.paperSize,
+          config.orientation === 'portrait' ? t.portrait : t.landscape
+        );
+      default:
+        return issue.message;
+    }
+  };
+
+  const resolvedStatusText = statusMessage
+    ? statusMessage.type === 'success'
+      ? statusMessage.kind === 'pdf'
+        ? t.pdfSuccess(statusMessage.filename, statusMessage.labels, statusMessage.pages)
+        : t.docxSuccess(statusMessage.filename)
+      : statusMessage.customMessage ||
+        (statusMessage.kind === 'pdf' ? t.pdfErrorFallback : t.docxErrorFallback)
+    : null;
+
+  const orientationLabel = config.orientation === 'portrait' ? t.portrait : t.landscape;
 
   return (
     <div className="app-shell">
@@ -157,51 +192,56 @@ export function App() {
             <div>
               <h1 className="brand-title">NameTag Generator</h1>
               <p className="brand-subtitle">
-                Buat &amp; cetak label nama massal presisi 5 × 3,5 cm — PDF &amp; DOCX langsung di browser
+                <ScrambleText text={t.brandSubtitle} />
               </p>
             </div>
           </div>
 
-          <div className="header-actions">
-            <button
-              id="btn-download-pdf"
-              type="button"
-              className="btn btn-primary"
-              onClick={handleExportPdf}
-              disabled={!canExport}
-              title={
-                layout.totalLabels === 0
-                  ? 'Masukkan daftar nama terlebih dahulu'
-                  : 'Unduh dokumen PDF siap cetak presisi'
-              }
-            >
-              {exportingType === 'pdf' ? (
-                <Loader2 size={15} className="spinner" />
-              ) : (
-                <Download size={15} />
-              )}
-              {exportingType === 'pdf' ? 'Membuat PDF...' : 'Download PDF'}
-            </button>
+          <div className="header-right">
+            <div className="header-actions">
+              <button
+                id="btn-download-pdf"
+                type="button"
+                className="btn btn-primary"
+                onClick={handleExportPdf}
+                disabled={!canExport}
+                title={
+                  layout.totalLabels === 0 ? t.tooltipEnterNamesFirst : t.tooltipDownloadPdf
+                }
+              >
+                {exportingType === 'pdf' ? (
+                  <Loader2 size={15} className="spinner" />
+                ) : (
+                  <Download size={15} />
+                )}
+                <ScrambleText
+                  text={exportingType === 'pdf' ? t.generatingPdf : t.downloadPdf}
+                />
+              </button>
 
-            <button
-              id="btn-download-docx"
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleExportDocx}
-              disabled={!canExport}
-              title={
-                layout.totalLabels === 0
-                  ? 'Masukkan daftar nama terlebih dahulu'
-                  : 'Unduh dokumen Microsoft Word (.docx)'
-              }
-            >
-              {exportingType === 'docx' ? (
-                <Loader2 size={15} className="spinner" />
-              ) : (
-                <FileText size={15} />
-              )}
-              {exportingType === 'docx' ? 'Membuat DOCX...' : 'Download DOCX'}
-            </button>
+              <button
+                id="btn-download-docx"
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleExportDocx}
+                disabled={!canExport}
+                title={
+                  layout.totalLabels === 0 ? t.tooltipEnterNamesFirst : t.tooltipDownloadDocx
+                }
+              >
+                {exportingType === 'docx' ? (
+                  <Loader2 size={15} className="spinner" />
+                ) : (
+                  <FileText size={15} />
+                )}
+                <ScrambleText
+                  text={exportingType === 'docx' ? t.generatingDocx : t.downloadDocx}
+                />
+              </button>
+            </div>
+
+            <div className="header-divider" aria-hidden="true" />
+            <LanguageSwitcher />
           </div>
         </div>
       </header>
@@ -216,7 +256,7 @@ export function App() {
               setStatusMessage(null);
             }}
             onFillSample={() => {
-              setRawInput(SAMPLE_NAMES_TEXT);
+              setRawInput(t.sampleNames.join('\n'));
               setCurrentPage(1);
               setStatusMessage(null);
             }}
@@ -237,22 +277,26 @@ export function App() {
         </aside>
 
         {/* Live Print Preview Column */}
-        <section className="preview-column" aria-label="Pratinjau Cetak">
+        <section className="preview-column" aria-label={t.previewSectionAria}>
           {/* Preview Toolbar */}
           <div className="preview-toolbar">
             <div className="spec-pills">
               <span className="spec-pill">
                 <Printer size={13} />
-                {config.paperSize}{' '}
-                {config.orientation === 'portrait' ? 'Portrait' : 'Landscape'} (
-                {layout.metrics.paperWidthMm} × {layout.metrics.paperHeightMm} mm)
+                <ScrambleText
+                  text={`${config.paperSize} ${orientationLabel} (${layout.metrics.paperWidthMm} × ${layout.metrics.paperHeightMm} mm)`}
+                />
               </span>
               <span className="spec-pill">
-                Label {layout.metrics.labelWidthMm} × {layout.metrics.labelHeightMm} mm
+                <ScrambleText
+                  text={`${t.labelShort} ${layout.metrics.labelWidthMm} × ${layout.metrics.labelHeightMm} mm`}
+                />
               </span>
               {layout.metrics.isValid && (
                 <span className="spec-pill">
-                  Grid {layout.metrics.columns} × {layout.metrics.rows} ({layout.metrics.capacityPerPage}/hal)
+                  <ScrambleText
+                    text={`${t.gridWord} ${layout.metrics.columns} × ${layout.metrics.rows} (${layout.metrics.capacityPerPage}/${t.perPageUnit})`}
+                  />
                 </span>
               )}
             </div>
@@ -265,33 +309,31 @@ export function App() {
                   checked={showGuides}
                   onChange={(e) => setShowGuides(e.target.checked)}
                 />
-                Garis bantu
+                <ScrambleText text={t.showGuides} />
               </label>
 
               {layout.totalPages > 1 && (
-                <div className="pager" aria-label="Navigasi halaman pratinjau">
+                <div className="pager" aria-label={t.pagerAria}>
                   <button
                     id="btn-prev-page"
                     type="button"
                     className="pager-btn"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={safePageNumber <= 1}
-                    aria-label="Halaman sebelumnya"
+                    aria-label={t.prevPageAria}
                   >
                     <ChevronLeft size={15} />
                   </button>
                   <span id="pager-indicator" className="pager-text">
-                    Hal. {safePageNumber} / {layout.totalPages}
+                    <ScrambleText text={t.pageIndicator(safePageNumber, layout.totalPages)} />
                   </span>
                   <button
                     id="btn-next-page"
                     type="button"
                     className="pager-btn"
-                    onClick={() =>
-                      setCurrentPage((p) => Math.min(layout.totalPages, p + 1))
-                    }
+                    onClick={() => setCurrentPage((p) => Math.min(layout.totalPages, p + 1))}
                     disabled={safePageNumber >= layout.totalPages}
-                    aria-label="Halaman berikutnya"
+                    aria-label={t.nextPageAria}
                   >
                     <ChevronRight size={15} />
                   </button>
@@ -301,7 +343,7 @@ export function App() {
           </div>
 
           {/* Export Status Toast */}
-          {statusMessage && (
+          {statusMessage && resolvedStatusText && (
             <div
               className={`banner ${
                 statusMessage.type === 'success' ? 'banner-success' : 'banner-danger'
@@ -313,7 +355,9 @@ export function App() {
               ) : (
                 <XCircle size={17} style={{ flexShrink: 0, marginTop: 1 }} />
               )}
-              <div className="banner-content">{statusMessage.text}</div>
+              <div className="banner-content">
+                <ScrambleText text={resolvedStatusText} />
+              </div>
             </div>
           )}
 
@@ -322,9 +366,13 @@ export function App() {
             <div className="banner banner-danger" role="alert">
               <XCircle size={17} style={{ flexShrink: 0, marginTop: 1 }} />
               <div className="banner-content">
-                <div className="banner-title">Konfigurasi cetak tidak valid</div>
+                <div className="banner-title">
+                  <ScrambleText text={t.invalidConfigTitle} />
+                </div>
                 {layout.metrics.issues.map((issue, idx) => (
-                  <div key={idx}>{issue.message}</div>
+                  <div key={idx}>
+                    <ScrambleText text={getLocalizedValidationMessage(issue)} />
+                  </div>
                 ))}
               </div>
             </div>
@@ -336,17 +384,19 @@ export function App() {
               <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: 1 }} />
               <div className="banner-content">
                 <div className="banner-title">
-                  {layout.overflowCount} nama terlalu panjang untuk ukuran label saat ini
+                  <ScrambleText text={t.overflowTitle(layout.overflowCount)} />
                 </div>
                 <div>
-                  Nama tetap ditampilkan utuh tanpa dipotong (ditandai garis putus-putus oranye):{' '}
+                  <ScrambleText text={t.overflowPrefix} />{' '}
                   <strong>
                     {layout.overflowNames.slice(0, 3).join(', ')}
-                    {layout.overflowNames.length > 3
-                      ? ` (+${layout.overflowNames.length - 3} lainnya)`
-                      : ''}
+                    {layout.overflowNames.length > 3 ? (
+                      <ScrambleText text={t.overflowMore(layout.overflowNames.length - 3)} />
+                    ) : (
+                      ''
+                    )}
                   </strong>
-                  . Pertimbangkan memperpendek nama atau mengaktifkan mode font Otomatis.
+                  <ScrambleText text={t.overflowSuffix} />
                 </div>
               </div>
             </div>
@@ -359,30 +409,32 @@ export function App() {
                 <div className="empty-icon">
                   <Tag size={22} />
                 </div>
-                <h3 className="empty-title">Belum ada nama dimasukkan</h3>
+                <h3 className="empty-title">
+                  <ScrambleText text={t.emptyTitle} />
+                </h3>
                 <p className="empty-desc">
-                  Ketik atau tempel (paste) daftar nama dari Excel / Google Sheets di panel kiri
-                  untuk melihat pratinjau label 5 × 3,5 cm secara real-time.
+                  <ScrambleText text={t.emptyDesc} />
                 </p>
                 <button
                   id="btn-empty-fill-sample"
                   type="button"
                   className="btn btn-primary"
                   onClick={() => {
-                    setRawInput(SAMPLE_NAMES_TEXT);
+                    setRawInput(t.sampleNames.join('\n'));
                     setCurrentPage(1);
                   }}
                 >
                   <Sparkles size={15} />
-                  Coba Contoh 12 Nama
+                  <ScrambleText text={t.emptyCta} />
                 </button>
               </div>
             ) : !layout.metrics.isValid || !activePage ? (
               <div className="empty-state">
-                <h3 className="empty-title">Layout tidak dapat ditampilkan</h3>
+                <h3 className="empty-title">
+                  <ScrambleText text={t.invalidLayoutTitle} />
+                </h3>
                 <p className="empty-desc">
-                  Periksa kembali pengaturan margin, ukuran label, atau ukuran kertas pada panel
-                  kiri agar minimal 1 label muat di halaman.
+                  <ScrambleText text={t.invalidLayoutDesc} />
                 </p>
               </div>
             ) : (
@@ -394,12 +446,15 @@ export function App() {
                   showGuides={showGuides}
                 />
                 <p className="print-tip">
-                  Tips cetak presisi: Saat mencetak file PDF, pastikan skala print diatur ke{' '}
-                  <strong>100% / Actual Size</strong> agar dimensi fisik label tetap tepat{' '}
+                  <ScrambleText text={t.printTipPrefix} />{' '}
                   <strong>
-                    {config.labelWidthCm} × {config.labelHeightCm} cm
+                    <ScrambleText text={t.printTipScale} />
+                  </strong>{' '}
+                  <ScrambleText text={t.printTipMiddle} />{' '}
+                  <strong>
+                    {config.labelWidthCm} × {config.labelHeightCm}{' '}
+                    <ScrambleText text={t.printTipUnit} />
                   </strong>
-                  .
                 </p>
               </>
             )}

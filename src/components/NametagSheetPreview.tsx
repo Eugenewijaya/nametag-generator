@@ -1,5 +1,6 @@
 import React from 'react';
 import { computeLabelGeometryMm, PT_TO_MM } from '../engine/fontSizing';
+import { useI18n } from '../i18n/useI18n';
 import type { GridMetrics, PageLayout, PrintConfig } from '../types/nametag';
 
 interface NametagSheetPreviewProps {
@@ -19,6 +20,7 @@ export const NametagSheetPreview: React.FC<NametagSheetPreviewProps> = ({
   config,
   showGuides,
 }) => {
+  const { t } = useI18n();
   const { paperWidthMm, paperHeightMm } = metrics;
   const isLandscape = paperWidthMm > paperHeightMm;
   const maxWidthPx = isLandscape ? 780 : 580;
@@ -27,7 +29,7 @@ export const NametagSheetPreview: React.FC<NametagSheetPreviewProps> = ({
     <div
       className="paper-sheet-frame"
       style={{ maxWidth: `${maxWidthPx}px` }}
-      aria-label={`Pratinjau halaman ${page.pageNumber} ukuran ${config.paperSize}`}
+      aria-label={t.sheetAria(page.pageNumber, config.paperSize)}
     >
       <svg
         className="paper-sheet-svg"
@@ -163,7 +165,8 @@ export const NametagSheetPreview: React.FC<NametagSheetPreviewProps> = ({
                   dominantBaseline="central"
                   fill={theme.textColor}
                   style={{
-                    fontFamily: '"Fredoka One", "Plus Jakarta Sans", sans-serif',
+                    fontFamily:
+                      '"Fredoka One", "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif',
                     fontSize: `${fontSizeMm}px`,
                     fontWeight: 400,
                   }}

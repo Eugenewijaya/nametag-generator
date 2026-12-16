@@ -56,8 +56,16 @@ export interface PaperDimensionsMm {
   heightMm: number;
 }
 
+export type ValidationIssueCode =
+  | 'min_label_size'
+  | 'negative_margin'
+  | 'negative_gap'
+  | 'margin_too_large'
+  | 'label_does_not_fit';
+
 export interface ValidationIssue {
   field: 'margin' | 'label' | 'gap' | 'layout';
+  code?: ValidationIssueCode;
   message: string;
 }
 

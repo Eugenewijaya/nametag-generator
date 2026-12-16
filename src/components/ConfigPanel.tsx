@@ -1,10 +1,6 @@
 import React from 'react';
-import {
-  Palette,
-  RotateCcw,
-  Shuffle,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Palette, RotateCcw, Shuffle, SlidersHorizontal } from 'lucide-react';
+import { useI18n } from '../i18n/useI18n';
 import { COLORFUL_THEMES, NAMETAG_THEMES, TEMPLATE_THEMES } from '../themes/nametagThemes';
 import type {
   FontSizeMode,
@@ -14,6 +10,7 @@ import type {
   ThemeMode,
   ThemePoolPreset,
 } from '../types/nametag';
+import { ScrambleText } from './ScrambleText';
 
 interface ConfigPanelProps {
   config: PrintConfig;
@@ -28,6 +25,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   onShuffleThemes,
   onResetLabelSize,
 }) => {
+  const { t } = useI18n();
   const isCustomLabelSize = config.labelWidthCm !== 5 || config.labelHeightCm !== 3.5;
 
   const parseNum = (raw: string, fallback: number): number => {
@@ -52,10 +50,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
 
   const isThemeActiveInRandom = (themeId: string): boolean => {
     if (config.themePool === 'all') {
-      return COLORFUL_THEMES.some((t) => t.id === themeId);
+      return COLORFUL_THEMES.some((item) => item.id === themeId);
     }
     if (config.themePool === 'template') {
-      return TEMPLATE_THEMES.some((t) => t.id === themeId);
+      return TEMPLATE_THEMES.some((item) => item.id === themeId);
     }
     return config.customThemeIds.includes(themeId);
   };
@@ -68,7 +66,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           <div className="panel-title-group">
             <SlidersHorizontal size={16} />
             <h2 id="config-section-heading" className="panel-title">
-              Pengaturan Cetak
+              <ScrambleText text={t.printSettingsHeading} />
             </h2>
           </div>
           {isCustomLabelSize && (
@@ -77,10 +75,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               type="button"
               className="btn btn-ghost"
               onClick={onResetLabelSize}
-              title="Kembalikan ke ukuran standar 5 × 3,5 cm"
+              title={t.resetLabelSizeTooltip}
             >
               <RotateCcw size={13} />
-              Reset 5×3,5
+              <ScrambleText text={t.resetLabelSize} />
             </button>
           )}
         </div>
@@ -89,10 +87,12 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Paper & Orientation */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>Kertas &amp; Orientasi</span>
+              <span>
+                <ScrambleText text={t.paperAndOrientation} />
+              </span>
             </div>
             <div className="segmented-row">
-              <div className="segmented-control" role="group" aria-label="Ukuran Kertas">
+              <div className="segmented-control" role="group" aria-label={t.paperSizeAria}>
                 {(['A4', 'A5'] as PaperSize[]).map((size) => (
                   <button
                     key={size}
@@ -106,7 +106,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 ))}
               </div>
 
-              <div className="segmented-control" role="group" aria-label="Orientasi Kertas">
+              <div className="segmented-control" role="group" aria-label={t.orientationAria}>
                 {(['portrait', 'landscape'] as Orientation[]).map((ori) => (
                   <button
                     key={ori}
@@ -115,7 +115,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                     className={`segmented-btn ${config.orientation === ori ? 'active' : ''}`}
                     onClick={() => onUpdateConfig({ orientation: ori })}
                   >
-                    {ori === 'portrait' ? 'Portrait' : 'Landscape'}
+                    <ScrambleText text={ori === 'portrait' ? t.portrait : t.landscape} />
                   </button>
                 ))}
               </div>
@@ -125,12 +125,19 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Label Physical Dimensions */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>Dimensi Fisik Label</span>
-              <span>{(config.labelWidthCm * 10).toFixed(0)} × {(config.labelHeightCm * 10).toFixed(0)} mm</span>
+              <span>
+                <ScrambleText text={t.physicalLabelDimensions} />
+              </span>
+              <span>
+                {(config.labelWidthCm * 10).toFixed(0)} × {(config.labelHeightCm * 10).toFixed(0)}{' '}
+                mm
+              </span>
             </div>
             <div className="field-grid-2">
               <label className="field" htmlFor="input-label-width">
-                <span className="field-label">Lebar Label</span>
+                <span className="field-label">
+                  <ScrambleText text={t.labelWidth} />
+                </span>
                 <div className="input-with-unit">
                   <input
                     id="input-label-width"
@@ -149,7 +156,9 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               </label>
 
               <label className="field" htmlFor="input-label-height">
-                <span className="field-label">Tinggi Label</span>
+                <span className="field-label">
+                  <ScrambleText text={t.labelHeight} />
+                </span>
                 <div className="input-with-unit">
                   <input
                     id="input-label-height"
@@ -172,11 +181,15 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Margin & Gaps */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>Margin &amp; Jarak Antarlabel</span>
+              <span>
+                <ScrambleText text={t.marginsAndSpacing} />
+              </span>
             </div>
             <div className="field-grid-3">
               <label className="field" htmlFor="input-margin">
-                <span className="field-label">Margin</span>
+                <span className="field-label">
+                  <ScrambleText text={t.margin} />
+                </span>
                 <div className="input-with-unit">
                   <input
                     id="input-margin"
@@ -186,16 +199,16 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                     max={80}
                     step={1}
                     value={config.marginMm}
-                    onChange={(e) =>
-                      onUpdateConfig({ marginMm: parseNum(e.target.value, 5) })
-                    }
+                    onChange={(e) => onUpdateConfig({ marginMm: parseNum(e.target.value, 5) })}
                   />
                   <span className="input-unit">mm</span>
                 </div>
               </label>
 
               <label className="field" htmlFor="input-gap-x">
-                <span className="field-label">Jarak H.</span>
+                <span className="field-label">
+                  <ScrambleText text={t.horizontalGap} />
+                </span>
                 <div className="input-with-unit">
                   <input
                     id="input-gap-x"
@@ -214,7 +227,9 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               </label>
 
               <label className="field" htmlFor="input-gap-y">
-                <span className="field-label">Jarak V.</span>
+                <span className="field-label">
+                  <ScrambleText text={t.verticalGap} />
+                </span>
                 <div className="input-with-unit">
                   <input
                     id="input-gap-y"
@@ -237,9 +252,11 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Font Sizing Mode */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>Ukuran Font</span>
+              <span>
+                <ScrambleText text={t.fontSizeHeading} />
+              </span>
             </div>
-            <div className="segmented-control" role="group" aria-label="Mode Ukuran Font">
+            <div className="segmented-control" role="group" aria-label={t.fontSizeModeAria}>
               {(['auto', 'manual'] as FontSizeMode[]).map((mode) => (
                 <button
                   key={mode}
@@ -248,7 +265,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   className={`segmented-btn ${config.fontSizeMode === mode ? 'active' : ''}`}
                   onClick={() => onUpdateConfig({ fontSizeMode: mode })}
                 >
-                  {mode === 'auto' ? 'Otomatis (Disarankan)' : 'Manual'}
+                  <ScrambleText text={mode === 'auto' ? t.fontAuto : t.fontManual} />
                 </button>
               ))}
             </div>
@@ -265,7 +282,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   onChange={(e) =>
                     onUpdateConfig({ manualFontSizePt: parseNum(e.target.value, 13) })
                   }
-                  aria-label="Ukuran font manual dalam point"
+                  aria-label={t.manualFontAria}
                 />
                 <span className="font-pt-badge">{config.manualFontSizePt} pt</span>
               </div>
@@ -280,7 +297,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           <div className="panel-title-group">
             <Palette size={16} />
             <h2 id="theme-section-heading" className="panel-title">
-              Tema NameTag
+              <ScrambleText text={t.themesHeading} />
             </h2>
           </div>
 
@@ -290,20 +307,20 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               type="button"
               className="btn btn-shuffle"
               onClick={onShuffleThemes}
-              title="Acak ulang distribusi tema pada semua label"
+              title={t.reshuffleTooltip}
             >
               <Shuffle size={14} />
-              Acak Ulang
+              <ScrambleText text={t.reshuffle} />
             </button>
           )}
         </div>
 
         <div className="panel-body">
-          <div className="segmented-control" role="group" aria-label="Mode Tema">
+          <div className="segmented-control" role="group" aria-label={t.themeModeAria}>
             {(
               [
-                { id: 'random', label: 'Acak Otomatis' },
-                { id: 'single', label: 'Satu Tema' },
+                { id: 'random', label: t.themeModeRandom },
+                { id: 'single', label: t.themeModeSingle },
               ] as { id: ThemeMode; label: string }[]
             ).map((opt) => (
               <button
@@ -313,18 +330,18 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 className={`segmented-btn ${config.themeMode === opt.id ? 'active' : ''}`}
                 onClick={() => onUpdateConfig({ themeMode: opt.id })}
               >
-                {opt.label}
+                <ScrambleText text={opt.label} />
               </button>
             ))}
           </div>
 
           {config.themeMode === 'random' && (
-            <div className="segmented-control" role="group" aria-label="Pilihan Koleksi Tema Acak">
+            <div className="segmented-control" role="group" aria-label={t.themePoolAria}>
               {(
                 [
-                  { id: 'all', label: 'Semua (12)' },
-                  { id: 'template', label: 'Template Asli (4)' },
-                  { id: 'custom', label: 'Pilih Custom' },
+                  { id: 'all', label: t.poolAll },
+                  { id: 'template', label: t.poolTemplate },
+                  { id: 'custom', label: t.poolCustom },
                 ] as { id: ThemePoolPreset; label: string }[]
               ).map((preset) => (
                 <button
@@ -334,18 +351,19 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   className={`segmented-btn ${config.themePool === preset.id ? 'active' : ''}`}
                   onClick={() => onUpdateConfig({ themePool: preset.id })}
                 >
-                  {preset.label}
+                  <ScrambleText text={preset.label} />
                 </button>
               ))}
             </div>
           )}
 
-          <div className="theme-grid" role="list" aria-label="Daftar tema nametag">
+          <div className="theme-grid" role="list" aria-label={t.themeGridAria}>
             {NAMETAG_THEMES.map((theme) => {
               const isSelected =
                 config.themeMode === 'single'
                   ? config.selectedThemeId === theme.id
                   : isThemeActiveInRandom(theme.id);
+              const localizedThemeName = t.themeNames[theme.id] ?? theme.name;
 
               return (
                 <button
@@ -362,14 +380,11 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   }}
                   title={
                     config.themeMode === 'single'
-                      ? `Gunakan tema ${theme.name}`
-                      : `Klik untuk mengaktifkan/nonaktifkan ${theme.name} dalam acakan`
+                      ? t.useThemeTooltip(localizedThemeName)
+                      : t.toggleThemeTooltip(localizedThemeName)
                   }
                 >
-                  <span
-                    className="theme-swatch"
-                    style={{ backgroundColor: theme.frameColor }}
-                  >
+                  <span className="theme-swatch" style={{ backgroundColor: theme.frameColor }}>
                     <span
                       className="theme-swatch-inner"
                       style={{ border: `1px solid ${theme.innerBorderColor}` }}
@@ -378,7 +393,9 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                       }
                     />
                   </span>
-                  <span className="theme-chip-name">{theme.name}</span>
+                  <span className="theme-chip-name">
+                    <ScrambleText text={localizedThemeName} />
+                  </span>
                 </button>
               );
             })}

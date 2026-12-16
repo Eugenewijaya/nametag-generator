@@ -153,7 +153,7 @@ export function renderUnicodeTextBlockPng(
 
   ctx.clearRect(0, 0, canvasW, canvasH);
   const fontPx = fontSizePt * pxPerPt;
-  ctx.font = `700 ${fontPx}px "Fredoka One", "Fredoka", "Noto Sans", system-ui, sans-serif`;
+  ctx.font = `700 ${fontPx}px "Fredoka One", "Fredoka", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans", system-ui, sans-serif`;
   ctx.fillStyle = colorHex;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

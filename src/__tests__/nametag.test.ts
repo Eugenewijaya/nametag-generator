@@ -8,7 +8,13 @@ import {
 } from '../engine/layout';
 import { generateDocxBlob } from '../exporters/docxExporter';
 import { generatePdfBlob } from '../exporters/pdfExporter';
-import { assignThemes, COLORFUL_THEMES, TEMPLATE_THEMES } from '../themes/nametagThemes';
+import { SUPPORTED_LOCALES, TRANSLATIONS } from '../i18n/translations';
+import {
+  assignThemes,
+  COLORFUL_THEMES,
+  NAMETAG_THEMES,
+  TEMPLATE_THEMES,
+} from '../themes/nametagThemes';
 import type { PrintConfig } from '../types/nametag';
 
 describe('Name Input Management', () => {
@@ -280,3 +286,34 @@ describe('PDF & DOCX Document Generation', () => {
     expect(multiDocx.size).toBeGreaterThan(2500);
   });
 });
+
+describe('Multi-Language Support (ID, EN, Simplified Chinese)', () => {
+  it('provides complete translations and all 13 theme names for ID, EN, and zh-CN', () => {
+    expect(SUPPORTED_LOCALES.map((l) => l.code)).toEqual(['id', 'en', 'zh-CN']);
+
+    for (const localeMeta of SUPPORTED_LOCALES) {
+      const dict = TRANSLATIONS[localeMeta.code];
+      expect(dict.brandSubtitle.length).toBeGreaterThan(10);
+      expect(dict.downloadPdf.length).toBeGreaterThan(3);
+      expect(dict.downloadDocx.length).toBeGreaterThan(3);
+      expect(dict.sampleNames.length).toBe(12);
+
+      for (const theme of NAMETAG_THEMES) {
+        expect(dict.themeNames[theme.id]).toBeTruthy();
+      }
+    }
+
+    // Verify Simplified Chinese dictionary contains Chinese characters
+    expect(/[\u4e00-\u9fff]/.test(TRANSLATIONS['zh-CN'].nameListHeading)).toBe(true);
+    expect(/[\u4e00-\u9fff]/.test(TRANSLATIONS['zh-CN'].sampleNames[0])).toBe(true);
+  });
+
+  it('attaches structured validation codes so errors localize cleanly', () => {
+    const hugeMargin = calculateGridMetrics({ ...DEFAULT_PRINT_CONFIG, marginMm: 120 });
+    expect(hugeMargin.issues.some((i) => i.code === 'margin_too_large')).toBe(true);
+
+    const tinyLabel = calculateGridMetrics({ ...DEFAULT_PRINT_CONFIG, labelWidthCm: 0.5 });
+    expect(tinyLabel.issues.some((i) => i.code === 'min_label_size')).toBe(true);
+  });
+});
+

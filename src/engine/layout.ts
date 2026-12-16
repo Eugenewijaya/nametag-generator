@@ -81,6 +81,7 @@ export function calculateGridMetrics(config: PrintConfig): GridMetrics {
   if (!Number.isFinite(labelWidthMm) || labelWidthMm < 15 || !Number.isFinite(labelHeightMm) || labelHeightMm < 12) {
     issues.push({
       field: 'label',
+      code: 'min_label_size',
       message: 'Ukuran label minimal 1,5 × 1,2 cm agar teks dapat terbaca.',
     });
   }
@@ -88,6 +89,7 @@ export function calculateGridMetrics(config: PrintConfig): GridMetrics {
   if (!Number.isFinite(config.marginMm) || config.marginMm < 0) {
     issues.push({
       field: 'margin',
+      code: 'negative_margin',
       message: 'Margin halaman tidak boleh bernilai negatif.',
     });
   }
@@ -100,6 +102,7 @@ export function calculateGridMetrics(config: PrintConfig): GridMetrics {
   ) {
     issues.push({
       field: 'gap',
+      code: 'negative_gap',
       message: 'Jarak antarlabel tidak boleh bernilai negatif.',
     });
   }
@@ -110,6 +113,7 @@ export function calculateGridMetrics(config: PrintConfig): GridMetrics {
   if (printableWidthMm <= 0 || printableHeightMm <= 0) {
     issues.push({
       field: 'margin',
+      code: 'margin_too_large',
       message: `Margin terlalu besar untuk kertas ${config.paperSize} (${paperWidthMm} × ${paperHeightMm} mm).`,
     });
   }
@@ -137,6 +141,7 @@ export function calculateGridMetrics(config: PrintConfig): GridMetrics {
   if (issues.length === 0 && (columns < 1 || rows < 1)) {
     issues.push({
       field: 'layout',
+      code: 'label_does_not_fit',
       message: `Label ukuran ${config.labelWidthCm} × ${config.labelHeightCm} cm tidak muat di area cetak kertas ${config.paperSize} ${config.orientation === 'portrait' ? 'Portrait' : 'Landscape'}. Kurangi margin atau sesuaikan ukuran.`,
     });
   }
