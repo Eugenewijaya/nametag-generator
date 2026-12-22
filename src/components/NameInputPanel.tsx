@@ -1,5 +1,6 @@
 import React from 'react';
-import { ClipboardList, Sparkles, Trash2 } from 'lucide-react';
+import { ClipboardList, Copy, Sparkles, Trash2 } from 'lucide-react';
+import { MAX_COPIES_PER_NAME, MIN_COPIES_PER_NAME } from '../engine/layout';
 import { useScrambleText } from '../hooks/useScrambleText';
 import { useI18n } from '../i18n/useI18n';
 import type { DocumentLayout } from '../types/nametag';
@@ -7,15 +8,21 @@ import { ScrambleText } from './ScrambleText';
 
 interface NameInputPanelProps {
   rawInput: string;
+  copiesPerName: number;
   onChangeInput: (value: string) => void;
+  onChangeCopies: (copies: number) => void;
   onFillSample: () => void;
   onClear: () => void;
   layout: DocumentLayout;
 }
 
+const QUICK_COPY_PRESETS = [1, 2, 3, 4] as const;
+
 export const NameInputPanel: React.FC<NameInputPanelProps> = ({
   rawInput,
+  copiesPerName,
   onChangeInput,
+  onChangeCopies,
   onFillSample,
   onClear,
   layout,
@@ -27,6 +34,13 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
     ? placeholderScramble.locked + placeholderScramble.scrambled
     : t.textareaPlaceholder;
 
+  const handleCustomCopies = (raw: string) => {
+    const parsed = parseInt(raw, 10);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.max(MIN_COPIES_PER_NAME, Math.min(MAX_COPIES_PER_NAME, parsed));
+    onChangeCopies(clamped);
+  };
+
   return (
     <section className="panel" aria-labelledby="input-section-heading">
       <div className="panel-header">
@@ -37,7 +51,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
           </h2>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <div className="panel-header-actions">
           <button
             id="btn-fill-sample"
             type="button"
@@ -76,6 +90,70 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
         <p className="input-helper">
           <ScrambleText text={t.inputHelper} />
         </p>
+
+        {/* Copies per Name Selector (auto 2x by default, fully customizable) */}
+        <div className="copies-card">
+          <div className="copies-header">
+            <span className="copies-label">
+              <Copy size={13} />
+              <ScrambleText text={t.copiesLabel} />
+            </span>
+            <span className="copies-hint" id="copies-hint-text">
+              <ScrambleText text={t.copiesHint(copiesPerName)} />
+            </span>
+          </div>
+
+          <div className="copies-controls" role="group" aria-label={t.copiesAria}>
+            <div className="copies-presets">
+              {QUICK_COPY_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  id={`btn-copies-${preset}`}
+                  type="button"
+                  className={`copies-pill-btn ${copiesPerName === preset ? 'active' : ''}`}
+                  aria-pressed={copiesPerName === preset}
+                  onClick={() => onChangeCopies(preset)}
+                >
+                  {preset}×
+                </button>
+              ))}
+            </div>
+
+            <div className="copies-stepper">
+              <button
+                id="btn-copies-dec"
+                type="button"
+                className="stepper-btn"
+                onClick={() => onChangeCopies(Math.max(MIN_COPIES_PER_NAME, copiesPerName - 1))}
+                disabled={copiesPerName <= MIN_COPIES_PER_NAME}
+                aria-label="-1"
+              >
+                −
+              </button>
+              <input
+                id="input-copies-per-name"
+                type="number"
+                className="copies-input"
+                min={MIN_COPIES_PER_NAME}
+                max={MAX_COPIES_PER_NAME}
+                step={1}
+                value={copiesPerName}
+                onChange={(e) => handleCustomCopies(e.target.value)}
+                aria-label={t.copiesCustomAria}
+              />
+              <button
+                id="btn-copies-inc"
+                type="button"
+                className="stepper-btn"
+                onClick={() => onChangeCopies(Math.min(MAX_COPIES_PER_NAME, copiesPerName + 1))}
+                disabled={copiesPerName >= MAX_COPIES_PER_NAME}
+                aria-label="+1"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
 
         <div className="stats-grid" aria-label={t.statsAria}>
           <div className="stat-box">

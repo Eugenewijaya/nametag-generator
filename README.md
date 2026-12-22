@@ -4,19 +4,19 @@ Aplikasi web client-side untuk membuat dan mencetak label nama anak secara massa
 
 ## Fitur Utama
 
-- **Input Nama Massal**: Mendukung paste langsung dari Excel / Google Sheets (1 baris = 1 label), pembersihan baris kosong & spasi otomatis, urutan tetap terjaga, dan dukungan penuh karakter Unicode.
+- **Input Nama Massal & Salinan Otomatis 2×**: Mendukung paste langsung dari Excel / Google Sheets (1 baris = 1 nama). Secara default 1 nama otomatis menghasilkan **2 label** berdampingan di kertas (dengan tema berbeda) dan bisa disesuaikan bebas (`1×`, `2×`, `3×`, `4×`, hingga `50×`).
 - **Dimensi Fisik Presisi**: Default standar **5 × 3,5 cm** (`50 × 35 mm` / `141,73 × 99,21 pt`) yang dipertahankan konsisten antara pratinjau, PDF, dan DOCX (dapat dikonfigurasi bila diperlukan).
 - **Kertas A4 & A5 + Orientasi**: Mendukung **A4** (`210 × 297 mm`) dan **A5** (`148 × 210 mm`) dalam orientasi **Portrait** maupun **Landscape**, lengkap dengan pengaturan margin halaman dan jarak antarlabel (horizontal & vertikal).
 - **Perhitungan Grid & Multi-Halaman Otomatis**: Menghitung kolom, baris, kapasitas per halaman, serta jumlah halaman secara real-time dengan validasi konfigurasi cetak.
-- **12+ Tema NameTag + Acak Otomatis**:
-  - 4 tema referensi template asli (*Tas Sekolah Ungu*, *Wadah Pensil Merah*, *Pesawat Kertas Pink*, *Pensil Ceria Kuning*).
-  - 8 tema anak tambahan (*Roket Angkasa*, *Dino Lucu*, *Pelangi Awan*, *Bintang Ceria*, *Paus Laut*, *Cupcake Manis*, *Rubah Lucu*, *Buku Pintar*) + 1 tema *Klasik Minimalis*.
-  - Mode default **Acak Otomatis** yang mendistribusikan tema secara acak seimbang (menghindari tema identik bersebelahan) lengkap dengan tombol **Acak Ulang**, pilihan koleksi tema, atau mode **Satu Tema**.
+- **20 Tema Ikon 3D Puffy Soft-Clay + Acak Otomatis**:
+  - Menggunakan 20 ikon 3D soft-clay dari [bagaspng/blender-puffy-icons-skill](https://github.com/bagaspng/blender-puffy-icons-skill) (MIT License) ditambah 1 tema *Klasik Minimalis*.
+  - Mode default **Acak Otomatis** mendistribusikan tema secara seimbang (menghindari ikon/warna identik bersebelahan) lengkap dengan tombol **Acak Ulang**, pilihan koleksi tema (*Semua 20*, *Favorit 8*, *Custom*), atau mode **Satu Tema**.
 - **Automatic Font Sizing**: Mengukur lebar karakter aktual (`Fredoka One`) menggunakan Canvas 2D, otomatis menyesuaikan ukuran font dan membungkus teks panjang tanpa memotong karakter, serta menampilkan peringatan pada preview bila teks terlalu panjang.
 - **Export PDF & DOCX di Browser**:
-  - **PDF (`jsPDF`)**: Acuan utama cetak presisi dengan font `Fredoka One` tertanam, koordinat millimeter murni, dan dukungan multi-halaman.
+  - **PDF (`jsPDF`)**: Acuan utama cetak presisi dengan font `Fredoka One` tertanam, ikon 3D puffy resolusi tinggi, koordinat millimeter murni, dan dukungan multi-halaman.
   - **DOCX (`docx`)**: Struktur tabel Word dengan ukuran halaman & cell presisi dalam satuan twips agar tetap mudah diedit di Microsoft Word.
 - **Multi-Bahasa (ID / EN / 简体中文) + Transisi Teks Acak**: Tombol pemilih bahasa di sudut kanan atas untuk menerjemahkan seluruh antarmuka secara instan dengan animasi transisi huruf acak (*scramble decode*).
+- **Responsif di Semua Perangkat**: Layout adaptif dari ponsel kompak (`320px`) hingga desktop lebar, dengan navigasi cepat mobile, panel pengaturan yang dapat dilipat, dan pratinjau sticky di desktop.
 
 ## Teknologi yang Digunakan
 

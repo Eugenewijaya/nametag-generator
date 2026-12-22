@@ -25,6 +25,10 @@ export interface TranslationDictionary {
   tooltipDownloadPdf: string;
   tooltipDownloadDocx: string;
 
+  // Mobile quick nav
+  mobileNavInput: string;
+  mobileNavPreview: (totalLabels: number) => string;
+
   // Name input panel
   nameListHeading: string;
   fillSample: string;
@@ -34,6 +38,10 @@ export interface TranslationDictionary {
   textareaPlaceholder: string;
   textareaAria: string;
   inputHelper: string;
+  copiesLabel: string;
+  copiesAria: string;
+  copiesCustomAria: string;
+  copiesHint: (copies: number) => string;
   statsAria: string;
   statNames: string;
   statLabels: string;
@@ -72,7 +80,7 @@ export interface TranslationDictionary {
   themeModeSingle: string;
   themePoolAria: string;
   poolAll: string;
-  poolTemplate: string;
+  poolFeatured: string;
   poolCustom: string;
   themeGridAria: string;
   useThemeTooltip: (themeName: string) => string;
@@ -84,6 +92,7 @@ export interface TranslationDictionary {
   labelShort: string;
   gridWord: string;
   perPageUnit: string;
+  copiesPill: (copies: number) => string;
   showGuides: string;
   pagerAria: string;
   prevPageAria: string;
@@ -130,7 +139,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   id: {
     metaTitle: 'NameTag Generator — Label Nama Siap Cetak 5 × 3,5 cm',
     brandSubtitle:
-      'Buat & cetak label nama massal presisi 5 × 3,5 cm — PDF & DOCX langsung di browser',
+      'Buat & cetak label nama massal presisi 5 × 3,5 cm — ikon 3D puffy, PDF & DOCX di browser',
     langSwitcherAria: 'Pilih bahasa antarmuka',
     downloadPdf: 'Download PDF',
     generatingPdf: 'Membuat PDF...',
@@ -140,6 +149,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     tooltipDownloadPdf: 'Unduh dokumen PDF siap cetak presisi',
     tooltipDownloadDocx: 'Unduh dokumen Microsoft Word (.docx)',
 
+    mobileNavInput: 'Input & Pengaturan',
+    mobileNavPreview: (totalLabels) =>
+      totalLabels > 0 ? `Pratinjau (${totalLabels})` : 'Pratinjau',
+
     nameListHeading: 'Daftar Nama',
     fillSample: 'Isi Contoh',
     fillSampleTooltip: 'Isi dengan daftar contoh nama',
@@ -148,7 +161,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     textareaPlaceholder:
       'Masukkan satu nama per baris...\n\nContoh:\nAndi Pratama\nBudi Santoso\nCitra Maharani\nDewi Anggraini\n\nMendukung copy-paste langsung dari Excel atau Google Sheets.',
     textareaAria: 'Daftar nama satu per baris',
-    inputHelper: 'Satu baris = satu label. Baris kosong & spasi berlebih dibersihkan otomatis.',
+    inputHelper: 'Satu baris = satu nama. Baris kosong & spasi berlebih dibersihkan otomatis.',
+    copiesLabel: 'Salinan per Nama',
+    copiesAria: 'Jumlah label per nama',
+    copiesCustomAria: 'Jumlah salinan custom per nama',
+    copiesHint: (copies) => `1 nama → otomatis ${copies} label di kertas`,
     statsAria: 'Ringkasan jumlah label dan halaman',
     statNames: 'Nama',
     statLabels: 'Label',
@@ -190,32 +207,40 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     fontManual: 'Manual',
     manualFontAria: 'Ukuran font manual dalam point',
 
-    themesHeading: 'Tema NameTag',
+    themesHeading: 'Tema 3D Puffy',
     reshuffle: 'Acak Ulang',
     reshuffleTooltip: 'Acak ulang distribusi tema pada semua label',
     themeModeAria: 'Mode Tema',
     themeModeRandom: 'Acak Otomatis',
     themeModeSingle: 'Satu Tema',
     themePoolAria: 'Pilihan Koleksi Tema Acak',
-    poolAll: 'Semua (12)',
-    poolTemplate: 'Template Asli (4)',
-    poolCustom: 'Pilih Custom',
-    themeGridAria: 'Daftar tema nametag',
+    poolAll: 'Semua (20)',
+    poolFeatured: 'Favorit (8)',
+    poolCustom: 'Custom',
+    themeGridAria: 'Daftar tema nametag 3D puffy',
     useThemeTooltip: (name) => `Gunakan tema ${name}`,
     toggleThemeTooltip: (name) => `Klik untuk mengaktifkan/nonaktifkan ${name} dalam acakan`,
     themeNames: {
-      backpack: 'Tas Sekolah Ungu',
-      'pencil-cup': 'Wadah Pensil Merah',
-      'paper-plane': 'Pesawat Kertas Pink',
-      'happy-pencil': 'Pensil Ceria Kuning',
-      'space-rocket': 'Roket Angkasa Biru',
-      'happy-dino': 'Dino Lucu Hijau',
-      'rainbow-cloud': 'Pelangi Awan Lavender',
-      'sunny-star': 'Bintang Ceria Oranye',
-      'ocean-whale': 'Paus Laut Tosca',
-      'sweet-cupcake': 'Cupcake Manis Berry',
-      'friendly-fox': 'Rubah Lucu Coral',
-      'magic-book': 'Buku Pintar Indigo',
+      trophy: 'Piala Juara',
+      'piggy-bank': 'Celengan Pink',
+      'grad-cap': 'Topi Wisuda',
+      microscope: 'Mikroskop',
+      gamepad: 'Gamepad Ungu',
+      compass: 'Kompas Biru',
+      sprout: 'Tunas Hijau',
+      bell: 'Lonceng Emas',
+      padlock: 'Gembok Coral',
+      dice: 'Dadu Merah',
+      megaphone: 'Megafon Ungu',
+      'coffee-mug': 'Cangkir Biru',
+      headphones: 'Headphone',
+      dumbbell: 'Barbel Berry',
+      'house-key': 'Kunci Emas',
+      battery: 'Baterai Hijau',
+      toggle: 'Saklar Tosca',
+      'studio-mic': 'Mikrofon',
+      wallet: 'Dompet Karamel',
+      'delivery-box': 'Kotak Paket',
       'classic-minimal': 'Klasik Minimalis',
     },
 
@@ -223,6 +248,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     labelShort: 'Label',
     gridWord: 'Grid',
     perPageUnit: 'hal',
+    copiesPill: (copies) => `${copies}×/nama`,
     showGuides: 'Garis bantu',
     pagerAria: 'Navigasi halaman pratinjau',
     prevPageAria: 'Halaman sebelumnya',
@@ -253,11 +279,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
 
     emptyTitle: 'Belum ada nama dimasukkan',
     emptyDesc:
-      'Ketik atau tempel (paste) daftar nama dari Excel / Google Sheets di panel kiri untuk melihat pratinjau label 5 × 3,5 cm secara real-time.',
+      'Ketik atau tempel (paste) daftar nama dari Excel / Google Sheets. Setiap 1 nama otomatis menghasilkan 2 label di kertas dan bisa disesuaikan.',
     emptyCta: 'Coba Contoh 12 Nama',
     invalidLayoutTitle: 'Layout tidak dapat ditampilkan',
     invalidLayoutDesc:
-      'Periksa kembali pengaturan margin, ukuran label, atau ukuran kertas pada panel kiri agar minimal 1 label muat di halaman.',
+      'Periksa kembali pengaturan margin, ukuran label, atau ukuran kertas pada panel pengaturan agar minimal 1 label muat di halaman.',
     printTipPrefix: 'Tips cetak presisi: Saat mencetak file PDF, pastikan skala print diatur ke',
     printTipScale: '100% / Actual Size',
     printTipMiddle: 'agar dimensi fisik label tetap tepat',
@@ -267,7 +293,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   en: {
     metaTitle: 'NameTag Generator — Print-Ready 5 × 3.5 cm Name Labels',
     brandSubtitle:
-      'Create & print bulk 5 × 3.5 cm precision name labels — export PDF & DOCX right in your browser',
+      'Create & print bulk 5 × 3.5 cm precision name labels — 3D puffy icons, PDF & DOCX in browser',
     langSwitcherAria: 'Select interface language',
     downloadPdf: 'Download PDF',
     generatingPdf: 'Generating PDF...',
@@ -277,6 +303,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     tooltipDownloadPdf: 'Download print-ready precision PDF document',
     tooltipDownloadDocx: 'Download editable Microsoft Word (.docx) document',
 
+    mobileNavInput: 'Input & Settings',
+    mobileNavPreview: (totalLabels) => (totalLabels > 0 ? `Preview (${totalLabels})` : 'Preview'),
+
     nameListHeading: 'Name List',
     fillSample: 'Fill Sample',
     fillSampleTooltip: 'Fill with sample names',
@@ -285,7 +314,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     textareaPlaceholder:
       'Enter one name per line...\n\nExample:\nEmma Johnson\nLiam Carter\nSophia Martinez\nNoah Williams\n\nSupports direct copy-paste from Excel or Google Sheets.',
     textareaAria: 'Name list, one per line',
-    inputHelper: 'One line = one label. Blank lines & extra spaces are cleaned automatically.',
+    inputHelper: 'One line = one name. Blank lines & extra spaces are cleaned automatically.',
+    copiesLabel: 'Copies per Name',
+    copiesAria: 'Labels generated per name',
+    copiesCustomAria: 'Custom copies per name',
+    copiesHint: (copies) => `1 name → auto ${copies} label${copies === 1 ? '' : 's'} on sheet`,
     statsAria: 'Label and page count summary',
     statNames: 'Names',
     statLabels: 'Labels',
@@ -327,32 +360,40 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     fontManual: 'Manual',
     manualFontAria: 'Manual font size in points',
 
-    themesHeading: 'NameTag Themes',
+    themesHeading: '3D Puffy Themes',
     reshuffle: 'Reshuffle',
     reshuffleTooltip: 'Reshuffle theme distribution across all labels',
     themeModeAria: 'Theme Mode',
     themeModeRandom: 'Auto Random',
     themeModeSingle: 'Single Theme',
     themePoolAria: 'Random Theme Pool Selection',
-    poolAll: 'All (12)',
-    poolTemplate: 'Original (4)',
+    poolAll: 'All (20)',
+    poolFeatured: 'Favorites (8)',
     poolCustom: 'Custom',
-    themeGridAria: 'NameTag theme list',
+    themeGridAria: '3D puffy nametag theme list',
     useThemeTooltip: (name) => `Use theme ${name}`,
     toggleThemeTooltip: (name) => `Click to include or exclude ${name} in shuffle`,
     themeNames: {
-      backpack: 'Purple Backpack',
-      'pencil-cup': 'Red Pencil Cup',
-      'paper-plane': 'Pink Paper Plane',
-      'happy-pencil': 'Sunny Pencil',
-      'space-rocket': 'Space Rocket',
-      'happy-dino': 'Cute Green Dino',
-      'rainbow-cloud': 'Rainbow Cloud',
-      'sunny-star': 'Happy Star',
-      'ocean-whale': 'Ocean Whale',
-      'sweet-cupcake': 'Berry Cupcake',
-      'friendly-fox': 'Friendly Fox',
-      'magic-book': 'Magic Book',
+      trophy: 'Gold Trophy',
+      'piggy-bank': 'Pink Piggy',
+      'grad-cap': 'Grad Cap',
+      microscope: 'Microscope',
+      gamepad: 'Gamepad',
+      compass: 'Compass',
+      sprout: 'Plant Sprout',
+      bell: 'Golden Bell',
+      padlock: 'Coral Padlock',
+      dice: 'Red Dice',
+      megaphone: 'Megaphone',
+      'coffee-mug': 'Coffee Mug',
+      headphones: 'Headphones',
+      dumbbell: 'Berry Dumbbell',
+      'house-key': 'House Key',
+      battery: 'Green Battery',
+      toggle: 'Teal Toggle',
+      'studio-mic': 'Studio Mic',
+      wallet: 'Warm Wallet',
+      'delivery-box': 'Delivery Box',
       'classic-minimal': 'Classic Minimal',
     },
 
@@ -360,6 +401,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     labelShort: 'Label',
     gridWord: 'Grid',
     perPageUnit: 'page',
+    copiesPill: (copies) => `${copies}×/name`,
     showGuides: 'Print guides',
     pagerAria: 'Preview page navigation',
     prevPageAria: 'Previous page',
@@ -390,11 +432,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
 
     emptyTitle: 'No names entered yet',
     emptyDesc:
-      'Type or paste a list of names from Excel or Google Sheets in the left panel to preview 5 × 3.5 cm labels in real time.',
+      'Type or paste names from Excel or Google Sheets. Each entered name automatically generates 2 labels on the sheet and can be customized anytime.',
     emptyCta: 'Try 12 Sample Names',
     invalidLayoutTitle: 'Unable to display layout',
     invalidLayoutDesc:
-      'Check your margins, label dimensions, or paper size on the left panel so at least 1 label fits per page.',
+      'Check your margins, label dimensions, or paper size in Print Settings so at least 1 label fits per page.',
     printTipPrefix: 'Print accuracy tip: When printing the PDF, set print scale to',
     printTipScale: '100% / Actual Size',
     printTipMiddle: 'so each label remains exactly',
@@ -403,7 +445,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
 
   'zh-CN': {
     metaTitle: 'NameTag Generator — 5 × 3.5 厘米精准姓名贴生成器',
-    brandSubtitle: '批量制作并打印精准 5 × 3.5 厘米姓名贴 — 浏览器本地导出 PDF 和 DOCX',
+    brandSubtitle: '批量制作并打印精准 5 × 3.5 厘米姓名贴 — 3D 软陶图标，浏览器导出 PDF 和 DOCX',
     langSwitcherAria: '选择界面语言',
     downloadPdf: '下载 PDF',
     generatingPdf: '正在生成 PDF...',
@@ -413,6 +455,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     tooltipDownloadPdf: '下载精准可打印的 PDF 文档',
     tooltipDownloadDocx: '下载可编辑的 Microsoft Word (.docx) 文档',
 
+    mobileNavInput: '输入与设置',
+    mobileNavPreview: (totalLabels) => (totalLabels > 0 ? `预览 (${totalLabels})` : '预览'),
+
     nameListHeading: '姓名列表',
     fillSample: '填充示例',
     fillSampleTooltip: '填入示例姓名列表',
@@ -421,7 +466,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     textareaPlaceholder:
       '每行输入一个姓名...\n\n示例：\n陈小明\n林思涵\n王子轩\n张雨桐\n\n支持直接从 Excel 或 Google Sheets 复制粘贴。',
     textareaAria: '姓名列表，每行一个姓名',
-    inputHelper: '每行代表一个姓名贴。空行和多余空格将自动清理。',
+    inputHelper: '每行输入一个姓名。空行和多余空格将自动清理。',
+    copiesLabel: '每人标签份数',
+    copiesAria: '每个姓名生成的标签份数',
+    copiesCustomAria: '自定义每人份数',
+    copiesHint: (copies) => `输入 1 个姓名 → 纸张自动生成 ${copies} 个标签`,
     statsAria: '标签与页数统计',
     statNames: '姓名数',
     statLabels: '标签数',
@@ -463,32 +512,40 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     fontManual: '手动设置',
     manualFontAria: '手动设置字号（磅）',
 
-    themesHeading: '姓名贴主题',
+    themesHeading: '3D 软陶主题',
     reshuffle: '重新随机',
-    reshuffleTooltip: '重新随机分配所有标签的主题样式',
+    reshuffleTooltip: '重新随机分配所有标签的 3D 图标主题',
     themeModeAria: '主题模式',
     themeModeRandom: '自动随机',
     themeModeSingle: '单一主题',
     themePoolAria: '随机主题池选择',
-    poolAll: '全部 (12)',
-    poolTemplate: '原版模板 (4)',
+    poolAll: '全部 (20)',
+    poolFeatured: '精选 (8)',
     poolCustom: '自定义',
-    themeGridAria: '姓名贴主题列表',
+    themeGridAria: '3D 软陶姓名贴主题列表',
     useThemeTooltip: (name) => `使用「${name}」主题`,
     toggleThemeTooltip: (name) => `点击启用或停用「${name}」参与随机分配`,
     themeNames: {
-      backpack: '紫色书包',
-      'pencil-cup': '红色笔筒',
-      'paper-plane': '粉色纸飞机',
-      'happy-pencil': '黄色开心铅笔',
-      'space-rocket': '蓝色太空火箭',
-      'happy-dino': '绿色可爱恐龙',
-      'rainbow-cloud': '薰衣草彩虹云',
-      'sunny-star': '橙色元气星星',
-      'ocean-whale': '青色海洋小鲸',
-      'sweet-cupcake': '莓果纸杯蛋糕',
-      'friendly-fox': '珊瑚色小狐狸',
-      'magic-book': '靛蓝魔法书',
+      trophy: '金色奖杯',
+      'piggy-bank': '粉色小猪',
+      'grad-cap': '学士帽',
+      microscope: '显微镜',
+      gamepad: '游戏手柄',
+      compass: '指南针',
+      sprout: '绿色嫩芽',
+      bell: '金色铃铛',
+      padlock: '珊瑚挂锁',
+      dice: '红色骰子',
+      megaphone: '紫色喇叭',
+      'coffee-mug': '天蓝水杯',
+      headphones: '头戴耳机',
+      dumbbell: '莓果哑铃',
+      'house-key': '金色钥匙',
+      battery: '能量电池',
+      toggle: '青色开关',
+      'studio-mic': '播客话筒',
+      wallet: '焦糖钱包',
+      'delivery-box': '快递纸箱',
       'classic-minimal': '经典极简',
     },
 
@@ -496,6 +553,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     labelShort: '标签',
     gridWord: '网格',
     perPageUnit: '页',
+    copiesPill: (copies) => `每人 ${copies} 份`,
     showGuides: '辅助参考线',
     pagerAria: '预览翻页导航',
     prevPageAria: '上一页',
@@ -525,10 +583,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
 
     emptyTitle: '尚未输入姓名',
     emptyDesc:
-      '请在左侧输入或直接粘贴来自 Excel / Google Sheets 的姓名列表，即可实时预览 5 × 3.5 厘米标签效果。',
+      '输入或粘贴来自 Excel / Google Sheets 的姓名列表。输入 1 个姓名默认自动生成 2 个标签，随时可自由调整份数。',
     emptyCta: '试用 12 个示例姓名',
     invalidLayoutTitle: '无法显示排版',
-    invalidLayoutDesc: '请检查左侧的页边距、标签尺寸或纸张设置，确保每页至少能容纳 1 个标签。',
+    invalidLayoutDesc: '请检查打印设置中的页边距、标签尺寸或纸张设置，确保每页至少能容纳 1 个标签。',
     printTipPrefix: '精准打印提示：打印 PDF 文件时，请将打印缩放设为',
     printTipScale: '100% / 实际大小',
     printTipMiddle: '，以确保每个标签的物理尺寸精确为',

@@ -1,7 +1,7 @@
-import React from 'react';
-import { Palette, RotateCcw, Shuffle, SlidersHorizontal } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, Palette, RotateCcw, Shuffle, SlidersHorizontal } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
-import { COLORFUL_THEMES, NAMETAG_THEMES, TEMPLATE_THEMES } from '../themes/nametagThemes';
+import { COLORFUL_THEMES, FEATURED_THEMES, NAMETAG_THEMES } from '../themes/nametagThemes';
 import type {
   FontSizeMode,
   Orientation,
@@ -26,6 +26,9 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   onResetLabelSize,
 }) => {
   const { t } = useI18n();
+  const [settingsOpen, setSettingsOpen] = useState(true);
+  const [themesOpen, setThemesOpen] = useState(true);
+
   const isCustomLabelSize = config.labelWidthCm !== 5 || config.labelHeightCm !== 3.5;
 
   const parseNum = (raw: string, fallback: number): number => {
@@ -52,8 +55,8 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
     if (config.themePool === 'all') {
       return COLORFUL_THEMES.some((item) => item.id === themeId);
     }
-    if (config.themePool === 'template') {
-      return TEMPLATE_THEMES.some((item) => item.id === themeId);
+    if (config.themePool === 'featured') {
+      return FEATURED_THEMES.some((item) => item.id === themeId);
     }
     return config.customThemeIds.includes(themeId);
   };
@@ -63,12 +66,23 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
       {/* Print & Layout Settings */}
       <section className="panel" aria-labelledby="config-section-heading">
         <div className="panel-header">
-          <div className="panel-title-group">
+          <button
+            type="button"
+            className="panel-toggle-trigger"
+            onClick={() => setSettingsOpen((prev) => !prev)}
+            aria-expanded={settingsOpen}
+          >
             <SlidersHorizontal size={16} />
             <h2 id="config-section-heading" className="panel-title">
               <ScrambleText text={t.printSettingsHeading} />
             </h2>
-          </div>
+            <ChevronDown
+              size={15}
+              className={`panel-chevron ${settingsOpen ? 'open' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+
           {isCustomLabelSize && (
             <button
               id="btn-reset-label-size"
@@ -83,7 +97,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           )}
         </div>
 
-        <div className="panel-body">
+        <div className={`panel-body ${settingsOpen ? '' : 'panel-body-collapsed'}`}>
           {/* Paper & Orientation */}
           <div className="config-section">
             <div className="config-section-title">
@@ -291,15 +305,25 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
         </div>
       </section>
 
-      {/* Theme Randomizer & Selector */}
+      {/* 3D Puffy Theme Randomizer & Selector */}
       <section className="panel" aria-labelledby="theme-section-heading">
         <div className="panel-header">
-          <div className="panel-title-group">
+          <button
+            type="button"
+            className="panel-toggle-trigger"
+            onClick={() => setThemesOpen((prev) => !prev)}
+            aria-expanded={themesOpen}
+          >
             <Palette size={16} />
             <h2 id="theme-section-heading" className="panel-title">
               <ScrambleText text={t.themesHeading} />
             </h2>
-          </div>
+            <ChevronDown
+              size={15}
+              className={`panel-chevron ${themesOpen ? 'open' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
 
           {config.themeMode === 'random' && (
             <button
@@ -315,7 +339,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           )}
         </div>
 
-        <div className="panel-body">
+        <div className={`panel-body ${themesOpen ? '' : 'panel-body-collapsed'}`}>
           <div className="segmented-control" role="group" aria-label={t.themeModeAria}>
             {(
               [
@@ -340,7 +364,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               {(
                 [
                   { id: 'all', label: t.poolAll },
-                  { id: 'template', label: t.poolTemplate },
+                  { id: 'featured', label: t.poolFeatured },
                   { id: 'custom', label: t.poolCustom },
                 ] as { id: ThemePoolPreset; label: string }[]
               ).map((preset) => (
@@ -388,10 +412,17 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                     <span
                       className="theme-swatch-inner"
                       style={{ border: `1px solid ${theme.innerBorderColor}` }}
-                      dangerouslySetInnerHTML={
-                        theme.hasIcon ? { __html: theme.iconSvg } : undefined
-                      }
-                    />
+                    >
+                      {theme.hasIcon && theme.iconUrl && (
+                        <img
+                          src={theme.iconUrl}
+                          alt=""
+                          className="theme-swatch-img"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                    </span>
                   </span>
                   <span className="theme-chip-name">
                     <ScrambleText text={localizedThemeName} />

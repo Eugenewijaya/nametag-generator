@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fitNameToLabel, MM_TO_PT } from '../engine/fontSizing';
 import {
@@ -12,8 +14,8 @@ import { SUPPORTED_LOCALES, TRANSLATIONS } from '../i18n/translations';
 import {
   assignThemes,
   COLORFUL_THEMES,
+  FEATURED_THEMES,
   NAMETAG_THEMES,
-  TEMPLATE_THEMES,
 } from '../themes/nametagThemes';
 import type { PrintConfig } from '../types/nametag';
 
@@ -59,7 +61,6 @@ describe('Physical Label Dimensions & Grid Calculation Engine', () => {
   });
 
   it('calculates A4 Portrait & Landscape capacities accurately', () => {
-    // A4 Portrait: 210x297mm, margin 5mm => printable 200x287mm => floor(200/50)=4 cols, floor(287/35)=8 rows => 32
     const a4Portrait = calculateGridMetrics({
       ...DEFAULT_PRINT_CONFIG,
       paperSize: 'A4',
@@ -69,7 +70,6 @@ describe('Physical Label Dimensions & Grid Calculation Engine', () => {
     expect(a4Portrait.rows).toBe(8);
     expect(a4Portrait.capacityPerPage).toBe(32);
 
-    // A4 Landscape: 297x210mm, margin 5mm => printable 287x200mm => floor(287/50)=5 cols, floor(200/35)=5 rows => 25
     const a4Landscape = calculateGridMetrics({
       ...DEFAULT_PRINT_CONFIG,
       paperSize: 'A4',
@@ -81,7 +81,6 @@ describe('Physical Label Dimensions & Grid Calculation Engine', () => {
   });
 
   it('calculates A5 Portrait & Landscape capacities accurately', () => {
-    // A5 Portrait: 148x210mm, margin 5mm => printable 138x200mm => floor(138/50)=2 cols, floor(200/35)=5 rows => 10
     const a5Portrait = calculateGridMetrics({
       ...DEFAULT_PRINT_CONFIG,
       paperSize: 'A5',
@@ -91,7 +90,6 @@ describe('Physical Label Dimensions & Grid Calculation Engine', () => {
     expect(a5Portrait.rows).toBe(5);
     expect(a5Portrait.capacityPerPage).toBe(10);
 
-    // A5 Landscape: 210x148mm, margin 5mm => printable 200x138mm => floor(200/50)=4 cols, floor(138/35)=3 rows => 12
     const a5Landscape = calculateGridMetrics({
       ...DEFAULT_PRINT_CONFIG,
       paperSize: 'A5',
@@ -112,7 +110,6 @@ describe('Physical Label Dimensions & Grid Calculation Engine', () => {
       verticalGapMm: 3,
     };
     const m = calculateGridMetrics(cfg);
-    // printable 190x277 => cols: floor((190+4)/(50+4))=3, rows: floor((277+3)/(35+3))=7 => 21
     expect(m.columns).toBe(3);
     expect(m.rows).toBe(7);
     expect(m.capacityPerPage).toBe(21);
@@ -137,30 +134,62 @@ describe('Physical Label Dimensions & Grid Calculation Engine', () => {
   });
 });
 
-describe('Pagination & Multi-Page Layout (1, 10, 100 names)', () => {
-  it('handles 1 name, 10 names, and 100 names across multiple pages cleanly', () => {
-    const one = buildDocumentLayout(['Andi'], DEFAULT_PRINT_CONFIG);
-    expect(one.totalLabels).toBe(1);
-    expect(one.totalPages).toBe(1);
-    expect(one.pages[0].labels[0].widthMm).toBe(50);
-    expect(one.pages[0].labels[0].heightMm).toBe(35);
+describe('Copies Per Name (Auto 2x + Customizable) & Multi-Page Pagination', () => {
+  it('defaults to 2 labels per entered name with distinct adjacent themes', () => {
+    expect(DEFAULT_PRINT_CONFIG.copiesPerName).toBe(2);
 
-    const ten = buildDocumentLayout(
-      Array.from({ length: 10 }, (_, i) => `Siswa ${i + 1}`),
-      DEFAULT_PRINT_CONFIG
+    const oneNameAutoTwo = buildDocumentLayout(['Andi'], DEFAULT_PRINT_CONFIG);
+    expect(oneNameAutoTwo.names).toEqual(['Andi']);
+    expect(oneNameAutoTwo.copiesPerName).toBe(2);
+    expect(oneNameAutoTwo.totalLabels).toBe(2);
+    expect(oneNameAutoTwo.totalPages).toBe(1);
+    expect(oneNameAutoTwo.pages[0].labels.map((l) => l.name)).toEqual(['Andi', 'Andi']);
+    // Side-by-side copies receive distinct randomized 3D puffy themes
+    expect(oneNameAutoTwo.pages[0].labels[0].theme.id).not.toBe(
+      oneNameAutoTwo.pages[0].labels[1].theme.id
     );
-    expect(ten.totalPages).toBe(1);
-    expect(ten.pages[0].labels.length).toBe(10);
+    expect(oneNameAutoTwo.pages[0].labels[0].widthMm).toBe(50);
+    expect(oneNameAutoTwo.pages[0].labels[0].heightMm).toBe(35);
+  });
 
-    // 100 names on A4 Portrait (32/page) => ceil(100/32) = 4 pages (32, 32, 32, 4)
-    const hundred = buildDocumentLayout(
+  it('supports customizable copiesPerName (1x, 3x, etc.) and 100 names across pages cleanly', () => {
+    const cfg1x: PrintConfig = { ...DEFAULT_PRINT_CONFIG, copiesPerName: 1 };
+    const ten1x = buildDocumentLayout(
+      Array.from({ length: 10 }, (_, i) => `Siswa ${i + 1}`),
+      cfg1x
+    );
+    expect(ten1x.totalLabels).toBe(10);
+    expect(ten1x.totalPages).toBe(1);
+
+    const cfg3x: PrintConfig = { ...DEFAULT_PRINT_CONFIG, copiesPerName: 3 };
+    const twoNames3x = buildDocumentLayout(['Andi', 'Budi'], cfg3x);
+    expect(twoNames3x.totalLabels).toBe(6);
+    expect(twoNames3x.pages[0].labels.map((l) => l.name)).toEqual([
+      'Andi',
+      'Andi',
+      'Andi',
+      'Budi',
+      'Budi',
+      'Budi',
+    ]);
+
+    // 100 names × 1 copy on A4 Portrait (32/page) => 4 pages (32, 32, 32, 4)
+    const hundred1x = buildDocumentLayout(
+      Array.from({ length: 100 }, (_, i) => `Peserta Nomor ${i + 1}`),
+      cfg1x
+    );
+    expect(hundred1x.totalLabels).toBe(100);
+    expect(hundred1x.totalPages).toBe(4);
+    expect(hundred1x.pages.map((p) => p.labels.length)).toEqual([32, 32, 32, 4]);
+    expect(hundred1x.pages[3].labels[3].name).toBe('Peserta Nomor 100');
+
+    // 100 names × 2 copies (default) => 200 labels => ceil(200/32) = 7 pages
+    const hundred2x = buildDocumentLayout(
       Array.from({ length: 100 }, (_, i) => `Peserta Nomor ${i + 1}`),
       DEFAULT_PRINT_CONFIG
     );
-    expect(hundred.totalLabels).toBe(100);
-    expect(hundred.totalPages).toBe(4);
-    expect(hundred.pages.map((p) => p.labels.length)).toEqual([32, 32, 32, 4]);
-    expect(hundred.pages[3].labels[3].name).toBe('Peserta Nomor 100');
+    expect(hundred2x.totalLabels).toBe(200);
+    expect(hundred2x.totalPages).toBe(7);
   });
 });
 
@@ -183,7 +212,6 @@ describe('Automatic Font Sizing', () => {
 
     expect(shortFit.fontSizePt).toBeGreaterThan(longFit.fontSizePt);
     expect(shortFit.overflowWarning).toBe(false);
-    // Ensure zero characters were dropped during wrapping
     expect(longFit.lines.join(' ')).toBe('Muhammad Fathan Alfarizi Pratama');
   });
 
@@ -201,25 +229,34 @@ describe('Automatic Font Sizing', () => {
   });
 });
 
-describe('Multi-Theme Randomizer', () => {
-  it('randomizes themes across labels, avoids adjacent duplicates, and stays deterministic per seed', () => {
-    expect(COLORFUL_THEMES.length).toBeGreaterThanOrEqual(12);
-    expect(TEMPLATE_THEMES.length).toBe(4);
+describe('3D Puffy Icons Catalog & Multi-Theme Randomizer', () => {
+  it('ships all 20 Blender 3D puffy PNG assets on disk and maps every colorful theme to a valid PNG', () => {
+    expect(COLORFUL_THEMES.length).toBe(20);
+    expect(FEATURED_THEMES.length).toBe(8);
 
-    const runA = assignThemes(32, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 12345 }, 4);
-    const runB = assignThemes(32, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 12345 }, 4);
-    const runC = assignThemes(32, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 99999 }, 4);
+    const publicDir = path.resolve(process.cwd(), 'public');
+    for (const theme of COLORFUL_THEMES) {
+      expect(theme.hasIcon).toBe(true);
+      expect(theme.iconUrl.startsWith('/icons/puffy/')).toBe(true);
+      const diskPath = path.join(publicDir, theme.iconUrl);
+      expect(fs.existsSync(diskPath)).toBe(true);
+      const header = fs.readFileSync(diskPath).subarray(0, 4);
+      // Valid PNG magic header: 0x89 0x50 0x4E 0x47
+      expect(Array.from(header)).toEqual([0x89, 0x50, 0x4e, 0x47]);
+    }
+  });
 
-    // Deterministic for same seed (so preview == PDF == DOCX)
+  it('randomizes 3D puffy themes across labels, avoids adjacent duplicates, and stays deterministic per seed', () => {
+    const runA = assignThemes(40, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 12345 }, 4);
+    const runB = assignThemes(40, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 12345 }, 4);
+    const runC = assignThemes(40, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 99999 }, 4);
+
     expect(runA.map((t) => t.id)).toEqual(runB.map((t) => t.id));
-    // Different seeds yield different random orders
     expect(runA.map((t) => t.id)).not.toEqual(runC.map((t) => t.id));
 
-    // Uses multiple distinct themes
     const uniqueIds = new Set(runA.map((t) => t.id));
     expect(uniqueIds.size).toBe(COLORFUL_THEMES.length);
 
-    // No horizontal adjacent duplicates
     for (let i = 1; i < runA.length; i++) {
       if (i % 4 !== 0) {
         expect(runA[i].id).not.toBe(runA[i - 1].id);
@@ -230,11 +267,14 @@ describe('Multi-Theme Randomizer', () => {
 
 describe('PDF & DOCX Document Generation', () => {
   it('generates a valid multi-page PDF binary for A4 Portrait and A5 Landscape', async () => {
-    const names = Array.from({ length: 40 }, (_, i) =>
+    const names = Array.from({ length: 20 }, (_, i) =>
       i === 0 ? 'Andi Pratama' : i === 1 ? 'José María' : `Anak Hebat ${i + 1}`
     );
 
+    // 20 names × 2 default copies = 40 labels across 2 A4 Portrait pages
     const a4Layout = buildDocumentLayout(names, DEFAULT_PRINT_CONFIG);
+    expect(a4Layout.totalLabels).toBe(40);
+    expect(a4Layout.totalPages).toBe(2);
     const { blob: pdfBlob, filename } = await generatePdfBlob(a4Layout, DEFAULT_PRINT_CONFIG);
     expect(filename).toBe('nametag-a4-portrait-40label.pdf');
     expect(pdfBlob.size).toBeGreaterThan(1500);
@@ -247,7 +287,8 @@ describe('PDF & DOCX Document Generation', () => {
       paperSize: 'A5',
       orientation: 'landscape',
     };
-    const a5Layout = buildDocumentLayout(names.slice(0, 15), a5LandscapeCfg);
+    const a5Layout = buildDocumentLayout(names.slice(0, 8), a5LandscapeCfg);
+    expect(a5Layout.totalLabels).toBe(16);
     expect(a5Layout.totalPages).toBe(2);
     const { blob: a5Pdf } = await generatePdfBlob(a5Layout, a5LandscapeCfg);
     expect(a5Pdf.size).toBeGreaterThan(1000);
@@ -262,16 +303,15 @@ describe('PDF & DOCX Document Generation', () => {
       'さくら 太郎',
     ];
     const layout = buildDocumentLayout(names, DEFAULT_PRINT_CONFIG);
+    expect(layout.totalLabels).toBe(10);
     const { blob: docxBlob, filename } = await generateDocxBlob(layout, DEFAULT_PRINT_CONFIG);
 
-    expect(filename).toBe('nametag-a4-portrait-5label.docx');
+    expect(filename).toBe('nametag-a4-portrait-10label.docx');
     expect(docxBlob.size).toBeGreaterThan(2000);
 
-    // Valid OOXML .docx starts with PK\x03\x04 zip magic bytes
     const magic = new Uint8Array(await docxBlob.arrayBuffer()).slice(0, 4);
     expect(Array.from(magic)).toEqual([0x50, 0x4b, 0x03, 0x04]);
 
-    // Multi-page DOCX test with gaps
     const a5GapCfg: PrintConfig = {
       ...DEFAULT_PRINT_CONFIG,
       paperSize: 'A5',
@@ -279,8 +319,9 @@ describe('PDF & DOCX Document Generation', () => {
       horizontalGapMm: 2,
       verticalGapMm: 2,
     };
-    const multiNames = Array.from({ length: 20 }, (_, i) => `Murid ${i + 1}`);
+    const multiNames = Array.from({ length: 10 }, (_, i) => `Murid ${i + 1}`);
     const multiLayout = buildDocumentLayout(multiNames, a5GapCfg);
+    expect(multiLayout.totalLabels).toBe(20);
     expect(multiLayout.totalPages).toBeGreaterThan(1);
     const { blob: multiDocx } = await generateDocxBlob(multiLayout, a5GapCfg);
     expect(multiDocx.size).toBeGreaterThan(2500);
@@ -288,7 +329,7 @@ describe('PDF & DOCX Document Generation', () => {
 });
 
 describe('Multi-Language Support (ID, EN, Simplified Chinese)', () => {
-  it('provides complete translations and all 13 theme names for ID, EN, and zh-CN', () => {
+  it('provides complete translations and all 21 theme names for ID, EN, and zh-CN', () => {
     expect(SUPPORTED_LOCALES.map((l) => l.code)).toEqual(['id', 'en', 'zh-CN']);
 
     for (const localeMeta of SUPPORTED_LOCALES) {
@@ -303,7 +344,6 @@ describe('Multi-Language Support (ID, EN, Simplified Chinese)', () => {
       }
     }
 
-    // Verify Simplified Chinese dictionary contains Chinese characters
     expect(/[\u4e00-\u9fff]/.test(TRANSLATIONS['zh-CN'].nameListHeading)).toBe(true);
     expect(/[\u4e00-\u9fff]/.test(TRANSLATIONS['zh-CN'].sampleNames[0])).toBe(true);
   });
@@ -316,4 +356,3 @@ describe('Multi-Language Support (ID, EN, Simplified Chinese)', () => {
     expect(tinyLabel.issues.some((i) => i.code === 'min_label_size')).toBe(true);
   });
 });
-

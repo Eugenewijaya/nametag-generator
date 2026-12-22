@@ -1,4 +1,4 @@
-import { assignThemes, NAMETAG_THEMES } from '../themes/nametagThemes';
+import { assignThemes, COLORFUL_THEMES } from '../themes/nametagThemes';
 import type {
   DocumentLayout,
   GridMetrics,
@@ -17,9 +17,13 @@ export const PAPER_SIZES_MM: Record<PaperSize, PaperDimensionsMm> = {
   A5: { widthMm: 148, heightMm: 210 },
 };
 
+export const MIN_COPIES_PER_NAME = 1;
+export const MAX_COPIES_PER_NAME = 50;
+
 export const DEFAULT_PRINT_CONFIG: PrintConfig = {
   paperSize: 'A4',
   orientation: 'portrait',
+  copiesPerName: 2,
   labelWidthCm: 5,
   labelHeightCm: 3.5,
   marginMm: 5,
@@ -29,10 +33,15 @@ export const DEFAULT_PRINT_CONFIG: PrintConfig = {
   manualFontSizePt: 13,
   themeMode: 'random',
   themePool: 'all',
-  customThemeIds: NAMETAG_THEMES.filter((t) => t.category !== 'minimal').map((t) => t.id),
-  selectedThemeId: 'backpack',
+  customThemeIds: COLORFUL_THEMES.map((t) => t.id),
+  selectedThemeId: 'trophy',
   shuffleSeed: 4201,
 };
+
+export function clampCopiesPerName(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_PRINT_CONFIG.copiesPerName;
+  return Math.max(MIN_COPIES_PER_NAME, Math.min(MAX_COPIES_PER_NAME, Math.floor(value)));
+}
 
 export function getPaperDimensionsMm(
   paperSize: PaperSize,
@@ -78,7 +87,12 @@ export function calculateGridMetrics(config: PrintConfig): GridMetrics {
 
   const issues: ValidationIssue[] = [];
 
-  if (!Number.isFinite(labelWidthMm) || labelWidthMm < 15 || !Number.isFinite(labelHeightMm) || labelHeightMm < 12) {
+  if (
+    !Number.isFinite(labelWidthMm) ||
+    labelWidthMm < 15 ||
+    !Number.isFinite(labelHeightMm) ||
+    labelHeightMm < 12
+  ) {
     issues.push({
       field: 'label',
       code: 'min_label_size',
@@ -178,17 +192,29 @@ export function calculateGridMetrics(config: PrintConfig): GridMetrics {
 }
 
 /**
- * Generates full multi-page document layout with exact mm positions, randomized/chosen themes,
- * and automatic font sizing per label.
+ * Generates full multi-page document layout with exact mm positions, copies-per-name expansion
+ * (default 2× so 1 input name automatically outputs 2 labels side-by-side), randomized/chosen
+ * 3D puffy themes, and automatic font sizing per label.
  */
 export function buildDocumentLayout(names: string[], config: PrintConfig): DocumentLayout {
   const metrics = calculateGridMetrics(config);
-  const totalLabels = names.length;
+  const copiesPerName = clampCopiesPerName(config.copiesPerName);
+
+  // Expand each entered name into `copiesPerName` adjacent labels (e.g. ["Andi", "Andi", ...])
+  const expandedNames: string[] = [];
+  for (const name of names) {
+    for (let copy = 0; copy < copiesPerName; copy++) {
+      expandedNames.push(name);
+    }
+  }
+
+  const totalLabels = expandedNames.length;
 
   if (!metrics.isValid || totalLabels === 0) {
     return {
       metrics,
       names,
+      copiesPerName,
       totalLabels,
       totalPages: 0,
       pages: [],
@@ -200,6 +226,7 @@ export function buildDocumentLayout(names: string[], config: PrintConfig): Docum
   const assignedThemes = assignThemes(totalLabels, config, metrics.columns);
   const totalPages = Math.ceil(totalLabels / metrics.capacityPerPage);
   const pages: PageLayout[] = [];
+  const overflowSet = new Set<string>();
   const overflowNames: string[] = [];
 
   for (let p = 0; p < totalPages; p++) {
@@ -212,11 +239,12 @@ export function buildDocumentLayout(names: string[], config: PrintConfig): Docum
       const row = Math.floor(localIndex / metrics.columns);
       const col = localIndex % metrics.columns;
       const theme = assignedThemes[i];
+      const labelName = expandedNames[i];
 
       const xMm = metrics.offsetXMm + col * (metrics.labelWidthMm + config.horizontalGapMm);
       const yMm = metrics.offsetYMm + row * (metrics.labelHeightMm + config.verticalGapMm);
 
-      const fittedText = fitNameToLabel(names[i], {
+      const fittedText = fitNameToLabel(labelName, {
         labelWidthMm: metrics.labelWidthMm,
         labelHeightMm: metrics.labelHeightMm,
         hasIcon: theme.hasIcon,
@@ -224,13 +252,14 @@ export function buildDocumentLayout(names: string[], config: PrintConfig): Docum
         manualFontSizePt: config.manualFontSizePt,
       });
 
-      if (fittedText.overflowWarning) {
-        overflowNames.push(names[i]);
+      if (fittedText.overflowWarning && !overflowSet.has(labelName)) {
+        overflowSet.add(labelName);
+        overflowNames.push(labelName);
       }
 
       labels.push({
         index: i,
-        name: names[i],
+        name: labelName,
         theme,
         row,
         col,
@@ -251,6 +280,7 @@ export function buildDocumentLayout(names: string[], config: PrintConfig): Docum
   return {
     metrics,
     names,
+    copiesPerName,
     totalLabels,
     totalPages,
     pages,

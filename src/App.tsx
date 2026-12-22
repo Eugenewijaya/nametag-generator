@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
+  Eye,
   FileText,
   Loader2,
   Printer,
+  SlidersHorizontal,
   Sparkles,
   Tag,
   XCircle,
@@ -17,7 +19,12 @@ import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { NameInputPanel } from './components/NameInputPanel';
 import { NametagSheetPreview } from './components/NametagSheetPreview';
 import { ScrambleText } from './components/ScrambleText';
-import { buildDocumentLayout, DEFAULT_PRINT_CONFIG, parseNames } from './engine/layout';
+import {
+  buildDocumentLayout,
+  clampCopiesPerName,
+  DEFAULT_PRINT_CONFIG,
+  parseNames,
+} from './engine/layout';
 import { exportLayoutToDocx } from './exporters/docxExporter';
 import { exportLayoutToPdf } from './exporters/pdfExporter';
 import { useI18n } from './i18n/useI18n';
@@ -40,6 +47,10 @@ export function App() {
   const [fontReadyTick, setFontReadyTick] = useState<number>(0);
   const [exportingType, setExportingType] = useState<'pdf' | 'docx' | null>(null);
   const [statusMessage, setStatusMessage] = useState<StatusMessage | null>(null);
+  const [mobileFocus, setMobileFocus] = useState<'input' | 'preview'>('input');
+
+  const inputSectionRef = useRef<HTMLElement | null>(null);
+  const previewSectionRef = useRef<HTMLElement | null>(null);
 
   // Re-run font width measurement once bundled Fredoka One finishes loading
   useEffect(() => {
@@ -81,6 +92,11 @@ export function App() {
     setStatusMessage(null);
   };
 
+  const handleChangeCopies = (copies: number) => {
+    setConfig((prev) => ({ ...prev, copiesPerName: clampCopiesPerName(copies) }));
+    setStatusMessage(null);
+  };
+
   const handleShuffleThemes = () => {
     setConfig((prev) => ({
       ...prev,
@@ -95,6 +111,14 @@ export function App() {
       labelWidthCm: 5,
       labelHeightCm: 3.5,
     }));
+  };
+
+  const handleJumpMobile = (target: 'input' | 'preview') => {
+    setMobileFocus(target);
+    const node = target === 'input' ? inputSectionRef.current : previewSectionRef.current;
+    if (node && typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const handleExportPdf = async () => {
@@ -182,14 +206,14 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Header */}
+      {/* Sticky Top Header — responsive across phone, tablet, laptop & desktop */}
       <header className="app-header">
         <div className="header-inner">
           <div className="brand-group">
             <div className="brand-mark" aria-hidden="true">
               <Tag size={19} />
             </div>
-            <div>
+            <div className="brand-text">
               <h1 className="brand-title">NameTag Generator</h1>
               <p className="brand-subtitle">
                 <ScrambleText text={t.brandSubtitle} />
@@ -197,64 +221,85 @@ export function App() {
             </div>
           </div>
 
-          <div className="header-right">
-            <div className="header-actions">
-              <button
-                id="btn-download-pdf"
-                type="button"
-                className="btn btn-primary"
-                onClick={handleExportPdf}
-                disabled={!canExport}
-                title={
-                  layout.totalLabels === 0 ? t.tooltipEnterNamesFirst : t.tooltipDownloadPdf
-                }
-              >
-                {exportingType === 'pdf' ? (
-                  <Loader2 size={15} className="spinner" />
-                ) : (
-                  <Download size={15} />
-                )}
-                <ScrambleText
-                  text={exportingType === 'pdf' ? t.generatingPdf : t.downloadPdf}
-                />
-              </button>
-
-              <button
-                id="btn-download-docx"
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleExportDocx}
-                disabled={!canExport}
-                title={
-                  layout.totalLabels === 0 ? t.tooltipEnterNamesFirst : t.tooltipDownloadDocx
-                }
-              >
-                {exportingType === 'docx' ? (
-                  <Loader2 size={15} className="spinner" />
-                ) : (
-                  <FileText size={15} />
-                )}
-                <ScrambleText
-                  text={exportingType === 'docx' ? t.generatingDocx : t.downloadDocx}
-                />
-              </button>
-            </div>
-
-            <div className="header-divider" aria-hidden="true" />
+          <div className="header-lang-slot">
             <LanguageSwitcher />
+          </div>
+
+          <div className="header-actions">
+            <button
+              id="btn-download-pdf"
+              type="button"
+              className="btn btn-primary"
+              onClick={handleExportPdf}
+              disabled={!canExport}
+              title={
+                layout.totalLabels === 0 ? t.tooltipEnterNamesFirst : t.tooltipDownloadPdf
+              }
+            >
+              {exportingType === 'pdf' ? (
+                <Loader2 size={15} className="spinner" />
+              ) : (
+                <Download size={15} />
+              )}
+              <ScrambleText
+                text={exportingType === 'pdf' ? t.generatingPdf : t.downloadPdf}
+              />
+            </button>
+
+            <button
+              id="btn-download-docx"
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleExportDocx}
+              disabled={!canExport}
+              title={
+                layout.totalLabels === 0 ? t.tooltipEnterNamesFirst : t.tooltipDownloadDocx
+              }
+            >
+              {exportingType === 'docx' ? (
+                <Loader2 size={15} className="spinner" />
+              ) : (
+                <FileText size={15} />
+              )}
+              <ScrambleText
+                text={exportingType === 'docx' ? t.generatingDocx : t.downloadDocx}
+              />
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Main Two-Column Workspace */}
+      {/* Mobile & Tablet Quick Jump Bar (< 1024px) */}
+      <nav id="mobile-quick-nav" className="mobile-quick-nav" aria-label="Quick navigation">
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobileFocus === 'input' ? 'active' : ''}`}
+          onClick={() => handleJumpMobile('input')}
+        >
+          <SlidersHorizontal size={14} />
+          <ScrambleText text={t.mobileNavInput} />
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobileFocus === 'preview' ? 'active' : ''}`}
+          onClick={() => handleJumpMobile('preview')}
+        >
+          <Eye size={14} />
+          <ScrambleText text={t.mobileNavPreview(layout.totalLabels)} />
+        </button>
+      </nav>
+
+      {/* Main Responsive Workspace */}
       <main className="workspace-grid">
-        <aside className="sidebar-column">
+        <aside ref={inputSectionRef} className="sidebar-column">
           <NameInputPanel
             rawInput={rawInput}
+            copiesPerName={config.copiesPerName}
             onChangeInput={(val) => {
               setRawInput(val);
               setStatusMessage(null);
             }}
+            onChangeCopies={handleChangeCopies}
             onFillSample={() => {
               setRawInput(t.sampleNames.join('\n'));
               setCurrentPage(1);
@@ -276,8 +321,12 @@ export function App() {
           />
         </aside>
 
-        {/* Live Print Preview Column */}
-        <section className="preview-column" aria-label={t.previewSectionAria}>
+        {/* Live Print Preview Column (sticky on desktop for instant feedback) */}
+        <section
+          ref={previewSectionRef}
+          className="preview-column"
+          aria-label={t.previewSectionAria}
+        >
           {/* Preview Toolbar */}
           <div className="preview-toolbar">
             <div className="spec-pills">
@@ -291,6 +340,9 @@ export function App() {
                 <ScrambleText
                   text={`${t.labelShort} ${layout.metrics.labelWidthMm} × ${layout.metrics.labelHeightMm} mm`}
                 />
+              </span>
+              <span className="spec-pill spec-pill-accent">
+                <ScrambleText text={t.copiesPill(layout.copiesPerName)} />
               </span>
               {layout.metrics.isValid && (
                 <span className="spec-pill">

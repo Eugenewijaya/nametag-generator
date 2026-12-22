@@ -6,11 +6,13 @@ export type FontSizeMode = 'auto' | 'manual';
 
 export type ThemeMode = 'random' | 'single';
 
-export type ThemePoolPreset = 'all' | 'template' | 'custom';
+export type ThemePoolPreset = 'all' | 'featured' | 'custom';
 
 export interface PrintConfig {
   paperSize: PaperSize;
   orientation: Orientation;
+  /** Number of printed labels generated per input name (default: 2) */
+  copiesPerName: number;
   /** Label physical width in cm (default: 5 cm = 50 mm) */
   labelWidthCm: number;
   /** Label physical height in cm (default: 3.5 cm = 35 mm) */
@@ -40,15 +42,15 @@ export interface PrintConfig {
 export interface NametagTheme {
   id: string;
   name: string;
-  category: 'template' | 'kids' | 'minimal';
+  category: 'featured' | 'puffy' | 'minimal';
   frameColor: string;
   innerBg: string;
   innerBorderColor: string;
   dashColor: string;
   textColor: string;
   hasIcon: boolean;
-  /** Crisp self-contained SVG markup (viewBox="0 0 80 80") */
-  iconSvg: string;
+  /** Public path to 3D puffy soft-clay PNG asset (from bagaspng/blender-puffy-icons-skill) */
+  iconUrl: string;
 }
 
 export interface PaperDimensionsMm {
@@ -117,6 +119,7 @@ export interface PageLayout {
 export interface DocumentLayout {
   metrics: GridMetrics;
   names: string[];
+  copiesPerName: number;
   totalLabels: number;
   totalPages: number;
   pages: PageLayout[];
