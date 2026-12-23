@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ChevronDown, Palette, RotateCcw, Shuffle, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, RotateCcw, Shuffle } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
-import { COLORFUL_THEMES, FEATURED_THEMES, NAMETAG_THEMES } from '../themes/nametagThemes';
+import { COLORFUL_THEMES, NAMETAG_THEMES, TEMPLATE_THEMES } from '../themes/nametagThemes';
 import type {
   FontSizeMode,
   Orientation,
@@ -55,8 +55,8 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
     if (config.themePool === 'all') {
       return COLORFUL_THEMES.some((item) => item.id === themeId);
     }
-    if (config.themePool === 'featured') {
-      return FEATURED_THEMES.some((item) => item.id === themeId);
+    if (config.themePool === 'template') {
+      return TEMPLATE_THEMES.some((item) => item.id === themeId);
     }
     return config.customThemeIds.includes(themeId);
   };
@@ -72,7 +72,12 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             onClick={() => setSettingsOpen((prev) => !prev)}
             aria-expanded={settingsOpen}
           >
-            <SlidersHorizontal size={16} />
+            <img
+              src="/icons/puffy/08_toggle_switch.png"
+              alt=""
+              className="puffy-panel-icon"
+              aria-hidden="true"
+            />
             <h2 id="config-section-heading" className="panel-title">
               <ScrambleText text={t.printSettingsHeading} />
             </h2>
@@ -305,7 +310,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
         </div>
       </section>
 
-      {/* 3D Puffy Theme Randomizer & Selector */}
+      {/* Kawaii Kids Nametag Theme Randomizer & Selector */}
       <section className="panel" aria-labelledby="theme-section-heading">
         <div className="panel-header">
           <button
@@ -314,7 +319,12 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             onClick={() => setThemesOpen((prev) => !prev)}
             aria-expanded={themesOpen}
           >
-            <Palette size={16} />
+            <img
+              src="/icons/puffy/11_dice_roll.png"
+              alt=""
+              className="puffy-panel-icon"
+              aria-hidden="true"
+            />
             <h2 id="theme-section-heading" className="panel-title">
               <ScrambleText text={t.themesHeading} />
             </h2>
@@ -364,7 +374,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               {(
                 [
                   { id: 'all', label: t.poolAll },
-                  { id: 'featured', label: t.poolFeatured },
+                  { id: 'template', label: t.poolTemplate },
                   { id: 'custom', label: t.poolCustom },
                 ] as { id: ThemePoolPreset; label: string }[]
               ).map((preset) => (
@@ -412,17 +422,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                     <span
                       className="theme-swatch-inner"
                       style={{ border: `1px solid ${theme.innerBorderColor}` }}
-                    >
-                      {theme.hasIcon && theme.iconUrl && (
-                        <img
-                          src={theme.iconUrl}
-                          alt=""
-                          className="theme-swatch-img"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      )}
-                    </span>
+                      dangerouslySetInnerHTML={
+                        theme.hasIcon ? { __html: theme.iconSvg } : undefined
+                      }
+                    />
                   </span>
                   <span className="theme-chip-name">
                     <ScrambleText text={localizedThemeName} />

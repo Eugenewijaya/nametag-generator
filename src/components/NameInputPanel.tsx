@@ -1,5 +1,5 @@
 import React from 'react';
-import { ClipboardList, Copy, Sparkles, Trash2 } from 'lucide-react';
+import { Copy, Sparkles, Trash2 } from 'lucide-react';
 import { MAX_COPIES_PER_NAME, MIN_COPIES_PER_NAME } from '../engine/layout';
 import { useScrambleText } from '../hooks/useScrambleText';
 import { useI18n } from '../i18n/useI18n';
@@ -45,7 +45,12 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
     <section className="panel" aria-labelledby="input-section-heading">
       <div className="panel-header">
         <div className="panel-title-group">
-          <ClipboardList size={16} />
+          <img
+            src="/icons/puffy/07_megaphone_announce.png"
+            alt=""
+            className="puffy-panel-icon"
+            aria-hidden="true"
+          />
           <h2 id="input-section-heading" className="panel-title">
             <ScrambleText text={t.nameListHeading} />
           </h2>

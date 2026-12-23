@@ -34,7 +34,7 @@ export const DEFAULT_PRINT_CONFIG: PrintConfig = {
   themeMode: 'random',
   themePool: 'all',
   customThemeIds: COLORFUL_THEMES.map((t) => t.id),
-  selectedThemeId: 'trophy',
+  selectedThemeId: 'backpack',
   shuffleSeed: 4201,
 };
 

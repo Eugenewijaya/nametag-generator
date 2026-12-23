@@ -6,7 +6,7 @@ export type FontSizeMode = 'auto' | 'manual';
 
 export type ThemeMode = 'random' | 'single';
 
-export type ThemePoolPreset = 'all' | 'featured' | 'custom';
+export type ThemePoolPreset = 'all' | 'template' | 'custom';
 
 export interface PrintConfig {
   paperSize: PaperSize;
@@ -42,15 +42,15 @@ export interface PrintConfig {
 export interface NametagTheme {
   id: string;
   name: string;
-  category: 'featured' | 'puffy' | 'minimal';
+  category: 'template' | 'kids' | 'minimal';
   frameColor: string;
   innerBg: string;
   innerBorderColor: string;
   dashColor: string;
   textColor: string;
   hasIcon: boolean;
-  /** Public path to 3D puffy soft-clay PNG asset (from bagaspng/blender-puffy-icons-skill) */
-  iconUrl: string;
+  /** Crisp self-contained kawaii SVG markup (viewBox="0 0 80 80") */
+  iconSvg: string;
 }
 
 export interface PaperDimensionsMm {

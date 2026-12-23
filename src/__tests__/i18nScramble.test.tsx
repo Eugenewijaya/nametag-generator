@@ -81,10 +81,11 @@ describe('Language Switcher, Scramble Text & Auto-2x Copies (UI)', () => {
     expect(container.querySelector('#stat-total-names')?.textContent).toBe('12');
     expect(container.querySelector('#stat-total-labels')?.textContent).toBe('24');
 
-    // Verify SVG renders 3D puffy PNG <image> elements from /icons/puffy/
-    const svgImages = container.querySelectorAll('svg image');
-    expect(svgImages.length).toBe(24);
-    expect(svgImages[0].getAttribute('href')?.startsWith('/icons/puffy/')).toBe(true);
+    // Verify web UI uses 3D puffy icons from /icons/puffy/ while kids nametags keep original kawaii SVGs
+    const webPuffyImgs = container.querySelectorAll('img[src^="/icons/puffy/"]');
+    expect(webPuffyImgs.length).toBeGreaterThanOrEqual(4);
+    expect(container.querySelectorAll('.paper-sheet-svg svg[viewBox="0 0 80 80"]').length).toBe(24);
+    expect(container.querySelectorAll('.paper-sheet-svg image').length).toBe(0);
 
     // Switch copies to 1x -> 12 labels; switch to 3x -> 36 labels (2 pages on A4 Portrait!)
     const btn1x = container.querySelector('#btn-copies-1') as HTMLButtonElement;
@@ -111,7 +112,7 @@ describe('Language Switcher, Scramble Text & Auto-2x Copies (UI)', () => {
     flushRafAt(2000);
     expect(container.querySelectorAll('.scramble-glyphs').length).toBe(0);
     expect(heading().textContent).toBe('Name List');
-    expect(themeHeading().textContent).toBe('3D Puffy Themes');
+    expect(themeHeading().textContent).toBe('NameTag Themes');
     expect(document.documentElement.lang).toBe('en');
 
     // Switch to Simplified Chinese (zh-CN) -> verify scramble + final Simplified Chinese UI
@@ -125,9 +126,9 @@ describe('Language Switcher, Scramble Text & Auto-2x Copies (UI)', () => {
     flushRafAt(3200);
     expect(container.querySelectorAll('.scramble-glyphs').length).toBe(0);
     expect(heading().textContent).toBe('姓名列表');
-    expect(themeHeading().textContent).toBe('3D 软陶主题');
+    expect(themeHeading().textContent).toBe('姓名贴主题');
     expect(container.querySelector('#btn-download-pdf')?.textContent).toContain('下载 PDF');
-    expect(container.querySelector('#btn-theme-trophy')?.textContent).toContain('金色奖杯');
+    expect(container.querySelector('#btn-theme-backpack')?.textContent).toContain('紫色书包');
     expect(document.documentElement.lang).toBe('zh-CN');
 
     // Switch back to Indonesian

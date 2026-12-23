@@ -21,6 +21,16 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+function dataUrlToUint8Array(dataUrl: string): Uint8Array {
+  const base64 = dataUrl.split(',')[1] ?? '';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
 /**
  * Loads bundled FredokaOne-Regular.ttf from /fonts/ as base64 for jsPDF embedding.
  */
@@ -40,39 +50,64 @@ export async function loadFredokaFontBase64(): Promise<string | null> {
 }
 
 /**
- * Loads a theme's 3D puffy PNG icon asset (from /icons/puffy/*.png) into cached bytes + dataUrl
- * for crisp embedding into both jsPDF and Microsoft Word DOCX exports.
+ * Rasterizes a theme's vector SVG icon into a crisp high-DPI transparent PNG (256x256).
+ * Cached per theme ID for fast export of hundreds of labels.
  */
 export async function renderThemeIconPng(
   theme: NametagTheme,
   sizePx = 256
 ): Promise<RenderedIconAsset | null> {
-  if (!theme.hasIcon || !theme.iconUrl) return null;
+  if (!theme.hasIcon || !theme.iconSvg) return null;
 
-  const existing = iconAssetCache.get(theme.iconUrl);
+  const cacheKey = `${theme.id}:${sizePx}`;
+  const existing = iconAssetCache.get(cacheKey);
   if (existing) return existing;
 
-  if (typeof fetch === 'undefined') {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') {
     return null;
   }
 
-  try {
-    const response = await fetch(theme.iconUrl);
-    if (!response.ok) return null;
-    const buffer = await response.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    const base64 = arrayBufferToBase64(buffer);
-    const asset: RenderedIconAsset = {
-      dataUrl: `data:image/png;base64,${base64}`,
-      bytes,
-      widthPx: sizePx,
-      heightPx: sizePx,
+  return new Promise<RenderedIconAsset | null>((resolve) => {
+    const svgBlob = new Blob([theme.iconSvg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = sizePx;
+        canvas.height = sizePx;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(url);
+          resolve(null);
+          return;
+        }
+        ctx.clearRect(0, 0, sizePx, sizePx);
+        ctx.drawImage(img, 0, 0, sizePx, sizePx);
+        const dataUrl = canvas.toDataURL('image/png');
+        const asset: RenderedIconAsset = {
+          dataUrl,
+          bytes: dataUrlToUint8Array(dataUrl),
+          widthPx: sizePx,
+          heightPx: sizePx,
+        };
+        iconAssetCache.set(cacheKey, asset);
+        URL.revokeObjectURL(url);
+        resolve(asset);
+      } catch {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      }
     };
-    iconAssetCache.set(theme.iconUrl, asset);
-    return asset;
-  } catch {
-    return null;
-  }
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+
+    img.src = url;
+  });
 }
 
 /**
@@ -91,7 +126,7 @@ export function needsUnicodeCanvasFallback(text: string): boolean {
 }
 
 /**
- * Renders multi-line Unicode text cleanly at 400 DPI onto a transparent PNG canvas
+ * Renders multi-line Unicode text cleanly at 600 DPI onto a transparent PNG canvas
  * for lossless insertion into jsPDF when a name uses non-Latin scripts or emoji.
  */
 export function renderUnicodeTextBlockPng(

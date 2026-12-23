@@ -23,7 +23,7 @@ export const NametagSheetPreview: React.FC<NametagSheetPreviewProps> = ({
   const { t } = useI18n();
   const { paperWidthMm, paperHeightMm } = metrics;
   const isLandscape = paperWidthMm > paperHeightMm;
-  const maxWidthPx = isLandscape ? 820 : 600;
+  const maxWidthPx = isLandscape ? 780 : 580;
 
   return (
     <div
@@ -127,15 +127,19 @@ export const NametagSheetPreview: React.FC<NametagSheetPreviewProps> = ({
                 strokeWidth={geom.innerBorderWidthMm}
               />
 
-              {/* 3D Puffy Soft-Clay PNG icon (from bagaspng/blender-puffy-icons-skill) */}
-              {theme.hasIcon && theme.iconUrl && (
-                <image
-                  href={theme.iconUrl}
+              {/* Kawaii SVG icon inside nested svg viewport */}
+              {theme.hasIcon && theme.iconSvg && (
+                <svg
                   x={geom.iconBoxXMm}
                   y={geom.iconBoxYMm}
                   width={geom.iconSizeMm}
                   height={geom.iconSizeMm}
-                  preserveAspectRatio="xMidYMid meet"
+                  viewBox="0 0 80 80"
+                  dangerouslySetInnerHTML={{
+                    __html: theme.iconSvg
+                      .replace(/^<svg[^>]*>/i, '')
+                      .replace(/<\/svg>\s*$/i, ''),
+                  }}
                 />
               )}
 

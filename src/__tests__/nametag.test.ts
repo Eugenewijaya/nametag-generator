@@ -14,8 +14,8 @@ import { SUPPORTED_LOCALES, TRANSLATIONS } from '../i18n/translations';
 import {
   assignThemes,
   COLORFUL_THEMES,
-  FEATURED_THEMES,
   NAMETAG_THEMES,
+  TEMPLATE_THEMES,
 } from '../themes/nametagThemes';
 import type { PrintConfig } from '../types/nametag';
 
@@ -229,27 +229,37 @@ describe('Automatic Font Sizing', () => {
   });
 });
 
-describe('3D Puffy Icons Catalog & Multi-Theme Randomizer', () => {
-  it('ships all 20 Blender 3D puffy PNG assets on disk and maps every colorful theme to a valid PNG', () => {
-    expect(COLORFUL_THEMES.length).toBe(20);
-    expect(FEATURED_THEMES.length).toBe(8);
+describe('Kawaii Kids Nametag Themes & 3D Puffy Web UI Icons', () => {
+  it('keeps the original 12 kawaii kids nametag SVG themes (4 template + 8 kids) and ships 6 3D puffy web UI PNGs', () => {
+    expect(COLORFUL_THEMES.length).toBe(12);
+    expect(TEMPLATE_THEMES.length).toBe(4);
 
-    const publicDir = path.resolve(process.cwd(), 'public');
     for (const theme of COLORFUL_THEMES) {
       expect(theme.hasIcon).toBe(true);
-      expect(theme.iconUrl.startsWith('/icons/puffy/')).toBe(true);
-      const diskPath = path.join(publicDir, theme.iconUrl);
+      expect(theme.iconSvg.includes('<svg')).toBe(true);
+    }
+
+    const webPuffyIcons = [
+      '03_trophy_win.png',
+      '06_compass_navigate.png',
+      '07_megaphone_announce.png',
+      '08_toggle_switch.png',
+      '11_dice_roll.png',
+      '17_graduation_cap.png',
+    ];
+    const puffyDir = path.resolve(process.cwd(), 'public', 'icons', 'puffy');
+    for (const file of webPuffyIcons) {
+      const diskPath = path.join(puffyDir, file);
       expect(fs.existsSync(diskPath)).toBe(true);
       const header = fs.readFileSync(diskPath).subarray(0, 4);
-      // Valid PNG magic header: 0x89 0x50 0x4E 0x47
       expect(Array.from(header)).toEqual([0x89, 0x50, 0x4e, 0x47]);
     }
   });
 
-  it('randomizes 3D puffy themes across labels, avoids adjacent duplicates, and stays deterministic per seed', () => {
-    const runA = assignThemes(40, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 12345 }, 4);
-    const runB = assignThemes(40, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 12345 }, 4);
-    const runC = assignThemes(40, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 99999 }, 4);
+  it('randomizes kawaii kids themes across labels, avoids adjacent duplicates, and stays deterministic per seed', () => {
+    const runA = assignThemes(32, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 12345 }, 4);
+    const runB = assignThemes(32, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 12345 }, 4);
+    const runC = assignThemes(32, { ...DEFAULT_PRINT_CONFIG, shuffleSeed: 99999 }, 4);
 
     expect(runA.map((t) => t.id)).toEqual(runB.map((t) => t.id));
     expect(runA.map((t) => t.id)).not.toEqual(runC.map((t) => t.id));

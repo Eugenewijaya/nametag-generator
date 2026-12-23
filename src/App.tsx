@@ -8,10 +8,8 @@ import {
   Eye,
   FileText,
   Loader2,
-  Printer,
   SlidersHorizontal,
   Sparkles,
-  Tag,
   XCircle,
 } from 'lucide-react';
 import { ConfigPanel } from './components/ConfigPanel';
@@ -211,7 +209,11 @@ export function App() {
         <div className="header-inner">
           <div className="brand-group">
             <div className="brand-mark" aria-hidden="true">
-              <Tag size={19} />
+              <img
+                src="/icons/puffy/17_graduation_cap.png"
+                alt=""
+                className="puffy-brand-icon"
+              />
             </div>
             <div className="brand-text">
               <h1 className="brand-title">NameTag Generator</h1>
@@ -331,7 +333,12 @@ export function App() {
           <div className="preview-toolbar">
             <div className="spec-pills">
               <span className="spec-pill">
-                <Printer size={13} />
+                <img
+                  src="/icons/puffy/06_compass_navigate.png"
+                  alt=""
+                  className="puffy-pill-icon"
+                  aria-hidden="true"
+                />
                 <ScrambleText
                   text={`${config.paperSize} ${orientationLabel} (${layout.metrics.paperWidthMm} × ${layout.metrics.paperHeightMm} mm)`}
                 />
@@ -458,8 +465,12 @@ export function App() {
           <div className="paper-stage">
             {layout.totalLabels === 0 ? (
               <div className="empty-state" id="empty-state">
-                <div className="empty-icon">
-                  <Tag size={22} />
+                <div className="empty-icon" aria-hidden="true">
+                  <img
+                    src="/icons/puffy/03_trophy_win.png"
+                    alt=""
+                    className="puffy-empty-icon"
+                  />
                 </div>
                 <h3 className="empty-title">
                   <ScrambleText text={t.emptyTitle} />
