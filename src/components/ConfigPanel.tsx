@@ -10,7 +10,6 @@ import type {
   ThemeMode,
   ThemePoolPreset,
 } from '../types/nametag';
-import { ScrambleText } from './ScrambleText';
 
 interface ConfigPanelProps {
   config: PrintConfig;
@@ -82,7 +81,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               aria-hidden="true"
             />
             <h2 id="theme-section-heading" className="panel-title">
-              <ScrambleText text={t.paperAndThemeHeading} />
+              {t.paperAndThemeHeading}
             </h2>
           </div>
 
@@ -95,7 +94,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               title={t.reshuffleTooltip}
             >
               <Shuffle size={14} />
-              <ScrambleText text={t.reshuffle} />
+              {t.reshuffle}
             </button>
           )}
         </div>
@@ -104,9 +103,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Paper & Orientation */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>
-                <ScrambleText text={t.paperAndOrientation} />
-              </span>
+              <span>{t.paperAndOrientation}</span>
             </div>
             <div className="segmented-row">
               <div className="segmented-control" role="group" aria-label={t.paperSizeAria}>
@@ -132,7 +129,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                     className={`segmented-btn ${config.orientation === ori ? 'active' : ''}`}
                     onClick={() => onUpdateConfig({ orientation: ori })}
                   >
-                    <ScrambleText text={ori === 'portrait' ? t.portrait : t.landscape} />
+                    {ori === 'portrait' ? t.portrait : t.landscape}
                   </button>
                 ))}
               </div>
@@ -142,9 +139,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Kawaii Kids Nametag Themes */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>
-                <ScrambleText text={t.themesHeading} />
-              </span>
+              <span>{t.themesHeading}</span>
               {overrideCount > 0 && (
                 <button
                   id="btn-reset-all-overrides"
@@ -152,7 +147,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   className="btn-link-subtle"
                   onClick={() => onUpdateConfig({ themeOverrides: {} })}
                 >
-                  <ScrambleText text={`${t.resetAllOverrides} (${overrideCount})`} />
+                  {`${t.resetAllOverrides} (${overrideCount})`}
                 </button>
               )}
             </div>
@@ -171,7 +166,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   className={`segmented-btn ${config.themeMode === opt.id ? 'active' : ''}`}
                   onClick={() => onUpdateConfig({ themeMode: opt.id })}
                 >
-                  <ScrambleText text={opt.label} />
+                  {opt.label}
                 </button>
               ))}
             </div>
@@ -192,7 +187,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                     className={`segmented-btn ${config.themePool === preset.id ? 'active' : ''}`}
                     onClick={() => onUpdateConfig({ themePool: preset.id })}
                   >
-                    <ScrambleText text={preset.label} />
+                    {preset.label}
                   </button>
                 ))}
               </div>
@@ -234,9 +229,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                         }
                       />
                     </span>
-                    <span className="theme-chip-name">
-                      <ScrambleText text={localizedThemeName} />
-                    </span>
+                    <span className="theme-chip-name">{localizedThemeName}</span>
                   </button>
                 );
               })}
@@ -263,18 +256,16 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             />
             <span className="advanced-heading-col">
               <h2 id="config-section-heading" className="panel-title">
-                <ScrambleText text={t.advancedSettingsHeading} />
+                {t.advancedSettingsHeading}
               </h2>
               {!advancedOpen && (
                 <span className="advanced-summary">
-                  <ScrambleText
-                    text={t.advancedSummary(
-                      config.labelWidthCm,
-                      config.labelHeightCm,
-                      config.marginMm,
-                      fontSummary
-                    )}
-                  />
+                  {t.advancedSummary(
+                    config.labelWidthCm,
+                    config.labelHeightCm,
+                    config.marginMm,
+                    fontSummary
+                  )}
                 </span>
               )}
             </span>
@@ -294,7 +285,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               title={t.resetLabelSizeTooltip}
             >
               <RotateCcw size={13} />
-              <ScrambleText text={t.resetLabelSize} />
+              {t.resetLabelSize}
             </button>
           )}
         </div>
@@ -303,9 +294,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Label Physical Dimensions */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>
-                <ScrambleText text={t.physicalLabelDimensions} />
-              </span>
+              <span>{t.physicalLabelDimensions}</span>
               <span>
                 {(config.labelWidthCm * 10).toFixed(0)} × {(config.labelHeightCm * 10).toFixed(0)}{' '}
                 mm
@@ -313,9 +302,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             </div>
             <div className="field-grid-2">
               <label className="field" htmlFor="input-label-width">
-                <span className="field-label">
-                  <ScrambleText text={t.labelWidth} />
-                </span>
+                <span className="field-label">{t.labelWidth}</span>
                 <div className="input-with-unit">
                   <input
                     id="input-label-width"
@@ -334,9 +321,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               </label>
 
               <label className="field" htmlFor="input-label-height">
-                <span className="field-label">
-                  <ScrambleText text={t.labelHeight} />
-                </span>
+                <span className="field-label">{t.labelHeight}</span>
                 <div className="input-with-unit">
                   <input
                     id="input-label-height"
@@ -359,15 +344,11 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Margin & Gaps */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>
-                <ScrambleText text={t.marginsAndSpacing} />
-              </span>
+              <span>{t.marginsAndSpacing}</span>
             </div>
             <div className="field-grid-3">
               <label className="field" htmlFor="input-margin">
-                <span className="field-label">
-                  <ScrambleText text={t.margin} />
-                </span>
+                <span className="field-label">{t.margin}</span>
                 <div className="input-with-unit">
                   <input
                     id="input-margin"
@@ -384,9 +365,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               </label>
 
               <label className="field" htmlFor="input-gap-x">
-                <span className="field-label">
-                  <ScrambleText text={t.horizontalGap} />
-                </span>
+                <span className="field-label">{t.horizontalGap}</span>
                 <div className="input-with-unit">
                   <input
                     id="input-gap-x"
@@ -405,9 +384,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               </label>
 
               <label className="field" htmlFor="input-gap-y">
-                <span className="field-label">
-                  <ScrambleText text={t.verticalGap} />
-                </span>
+                <span className="field-label">{t.verticalGap}</span>
                 <div className="input-with-unit">
                   <input
                     id="input-gap-y"
@@ -430,9 +407,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           {/* Font Sizing Mode */}
           <div className="config-section">
             <div className="config-section-title">
-              <span>
-                <ScrambleText text={t.fontSizeHeading} />
-              </span>
+              <span>{t.fontSizeHeading}</span>
             </div>
             <div className="segmented-control" role="group" aria-label={t.fontSizeModeAria}>
               {(['auto', 'manual'] as FontSizeMode[]).map((mode) => (
@@ -443,7 +418,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   className={`segmented-btn ${config.fontSizeMode === mode ? 'active' : ''}`}
                   onClick={() => onUpdateConfig({ fontSizeMode: mode })}
                 >
-                  <ScrambleText text={mode === 'auto' ? t.fontAuto : t.fontManual} />
+                  {mode === 'auto' ? t.fontAuto : t.fontManual}
                 </button>
               ))}
             </div>

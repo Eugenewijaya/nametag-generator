@@ -3,7 +3,6 @@ import { RotateCcw, X } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
 import { NAMETAG_THEMES } from '../themes/nametagThemes';
 import type { PlacedLabel } from '../types/nametag';
-import { ScrambleText } from './ScrambleText';
 
 interface LabelThemePopoverProps {
   label: PlacedLabel;
@@ -40,12 +39,10 @@ export const LabelThemePopover: React.FC<LabelThemePopoverProps> = ({
     >
       <div className="label-popover-header">
         <div className="label-popover-meta">
-          <span className="label-popover-badge">
-            <ScrambleText text={t.labelPopoverTitle(label.index + 1)} />
-          </span>
+          <span className="label-popover-badge">{t.labelPopoverTitle(label.index + 1)}</span>
           <strong className="label-popover-name">{label.name}</strong>
           <span className="label-popover-font">
-            <ScrambleText text={t.labelFontMeta(label.fittedText.fontSizePt)} />
+            {t.labelFontMeta(label.fittedText.fontSizePt)}
           </span>
         </div>
 
@@ -58,7 +55,7 @@ export const LabelThemePopover: React.FC<LabelThemePopoverProps> = ({
               onClick={() => onResetTheme(label.index)}
             >
               <RotateCcw size={13} />
-              <ScrambleText text={t.resetLabelTheme} />
+              {t.resetLabelTheme}
             </button>
           )}
           <button
@@ -94,9 +91,7 @@ export const LabelThemePopover: React.FC<LabelThemePopoverProps> = ({
                   dangerouslySetInnerHTML={theme.hasIcon ? { __html: theme.iconSvg } : undefined}
                 />
               </span>
-              <span className="popover-swatch-label">
-                <ScrambleText text={themeLabel} />
-              </span>
+              <span className="popover-swatch-label">{themeLabel}</span>
             </button>
           );
         })}

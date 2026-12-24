@@ -13,7 +13,7 @@ Aplikasi web client-side untuk membuat dan mencetak label nama anak secara massa
 - **Export PDF & DOCX di Browser**:
   - **PDF (`jsPDF`)**: Acuan cetak presisi dengan font `Fredoka One` tertanam, opsi garis potong tipis, dan dukungan multi-halaman.
   - **DOCX (`docx`)**: Struktur tabel Word dengan ukuran halaman & cell presisi dalam satuan twips agar tetap mudah diedit di Microsoft Word.
-- **Multi-Bahasa (ID / EN / 简体中文) + Transisi Teks Acak**: Tombol pemilih bahasa di sudut kanan atas untuk menerjemahkan seluruh antarmuka secara instan dengan animasi transisi huruf acak (*scramble decode*).
+- **Multi-Bahasa (ID / EN / 简体中文) + Transisi Layar Penuh (*Preloader Curtain*)**: Tombol pemilih bahasa di sudut kanan atas memicu tirai transisi layar penuh yang berfungsi sebagai preloader sementara bahasa & font diperbarui, lalu langsung membuka tampilan bahasa baru secara mulus.
 - **Pengalaman Native di Semua Perangkat**: Desktop 2-kolom dengan pratinjau sticky, dan di HP/Tablet menggunakan **3-Tab fokus (`Nama` · `Atur & Tema` · `Preview`)** + **Bottom Action Bar** di jangkauan ibu jari.
 
 ## Teknologi yang Digunakan

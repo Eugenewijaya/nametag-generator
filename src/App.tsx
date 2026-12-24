@@ -22,9 +22,9 @@ import { ConfigPanel } from './components/ConfigPanel';
 import { EmptyStateHero } from './components/EmptyStateHero';
 import { LabelThemePopover } from './components/LabelThemePopover';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
+import { LanguageTransitionOverlay } from './components/LanguageTransitionOverlay';
 import { NameInputPanel } from './components/NameInputPanel';
 import { NametagSheetPreview } from './components/NametagSheetPreview';
-import { ScrambleText } from './components/ScrambleText';
 import {
   buildDocumentLayout,
   clampCopiesPerName,
@@ -359,6 +359,9 @@ export function App() {
 
   return (
     <div className="app-shell">
+      {/* Fullscreen Motion Curtain & Preloader when switching languages */}
+      <LanguageTransitionOverlay />
+
       {/* Hidden file input for CSV / TXT roster import */}
       <input
         ref={fileInputRef}
@@ -369,7 +372,7 @@ export function App() {
         onChange={handleFileImported}
       />
 
-      {/* Sticky Top Header — 1 clean row on mobile, full export controls + language switcher on desktop */}
+      {/* Sticky Top Header */}
       <header className="app-header">
         <div className="header-inner">
           <div className="brand-group">
@@ -382,9 +385,7 @@ export function App() {
             </div>
             <div className="brand-text">
               <h1 className="brand-title">NameTag Generator</h1>
-              <p className="brand-subtitle">
-                <ScrambleText text={t.brandSubtitle} />
-              </p>
+              <p className="brand-subtitle">{t.brandSubtitle}</p>
             </div>
           </div>
 
@@ -392,7 +393,7 @@ export function App() {
             <LanguageSwitcher />
           </div>
 
-          {/* Desktop Export Actions (on mobile <=960px these move to the thumb-friendly sticky bottom bar) */}
+          {/* Desktop Export Actions */}
           <div className="header-actions desktop-export-actions">
             <button
               id="btn-download-pdf"
@@ -409,9 +410,7 @@ export function App() {
               ) : (
                 <Download size={15} />
               )}
-              <ScrambleText
-                text={exportingType === 'pdf' ? t.generatingPdf : t.downloadPdf}
-              />
+              {exportingType === 'pdf' ? t.generatingPdf : t.downloadPdf}
             </button>
 
             <button
@@ -429,9 +428,7 @@ export function App() {
               ) : (
                 <FileText size={15} />
               )}
-              <ScrambleText
-                text={exportingType === 'docx' ? t.generatingDocx : t.downloadDocx}
-              />
+              {exportingType === 'docx' ? t.generatingDocx : t.downloadDocx}
             </button>
           </div>
         </div>
@@ -453,7 +450,7 @@ export function App() {
           onClick={() => setMobileTab('names')}
         >
           <ListChecks size={15} />
-          <ScrambleText text={t.mobileTabNames} />
+          {t.mobileTabNames}
         </button>
 
         <button
@@ -465,7 +462,7 @@ export function App() {
           onClick={() => setMobileTab('style')}
         >
           <SlidersHorizontal size={15} />
-          <ScrambleText text={t.mobileTabStyle} />
+          {t.mobileTabStyle}
         </button>
 
         <button
@@ -477,7 +474,7 @@ export function App() {
           onClick={() => setMobileTab('preview')}
         >
           <Eye size={15} />
-          <ScrambleText text={t.mobileTabPreview(layout.totalLabels)} />
+          {t.mobileTabPreview(layout.totalLabels)}
         </button>
       </nav>
 
@@ -536,24 +533,19 @@ export function App() {
                   className="puffy-pill-icon"
                   aria-hidden="true"
                 />
-                <ScrambleText
-                  text={`${config.paperSize} ${orientationLabel} (${layout.metrics.paperWidthMm} × ${layout.metrics.paperHeightMm} mm)`}
-                />
+                {`${config.paperSize} ${orientationLabel} (${layout.metrics.paperWidthMm} × ${layout.metrics.paperHeightMm} mm)`}
               </span>
               <span className="spec-pill spec-pill-accent">
-                <ScrambleText text={t.copiesPill(layout.copiesPerName)} />
+                {t.copiesPill(layout.copiesPerName)}
               </span>
               {layout.metrics.isValid && (
                 <span className="spec-pill">
-                  <ScrambleText
-                    text={`${t.gridWord} ${layout.metrics.columns} × ${layout.metrics.rows} (${layout.metrics.capacityPerPage}/${t.perPageUnit})`}
-                  />
+                  {`${t.gridWord} ${layout.metrics.columns} × ${layout.metrics.rows} (${layout.metrics.capacityPerPage}/${t.perPageUnit})`}
                 </span>
               )}
             </div>
 
             <div className="preview-controls">
-              {/* Quick Shuffle right next to the sheet */}
               {layout.totalLabels > 0 && config.themeMode === 'random' && (
                 <button
                   id="btn-preview-shuffle"
@@ -563,11 +555,10 @@ export function App() {
                   title={t.reshuffleTooltip}
                 >
                   <Shuffle size={13} />
-                  <ScrambleText text={t.reshuffle} />
+                  {t.reshuffle}
                 </button>
               )}
 
-              {/* Direct Print button */}
               {layout.totalLabels > 0 && (
                 <button
                   id="btn-print-direct"
@@ -582,13 +573,10 @@ export function App() {
                   ) : (
                     <Printer size={13} />
                   )}
-                  <ScrambleText
-                    text={exportingType === 'print' ? t.printingNow : t.printNow}
-                  />
+                  {exportingType === 'print' ? t.printingNow : t.printNow}
                 </button>
               )}
 
-              {/* Zoom Controls */}
               {layout.totalLabels > 0 && (
                 <div className="zoom-group" role="group" aria-label="Zoom">
                   <button
@@ -623,7 +611,6 @@ export function App() {
                 </div>
               )}
 
-              {/* Page Switcher */}
               {layout.totalPages > 1 && (
                 <div className="pager" aria-label={t.pagerAria}>
                   <button
@@ -640,7 +627,7 @@ export function App() {
                     <ChevronLeft size={15} />
                   </button>
                   <span id="pager-indicator" className="pager-text">
-                    <ScrambleText text={t.pageIndicator(safePageNumber, layout.totalPages)} />
+                    {t.pageIndicator(safePageNumber, layout.totalPages)}
                   </span>
                   <button
                     id="btn-next-page"
@@ -670,7 +657,7 @@ export function App() {
                     onChange={(e) => handleUpdateConfig({ includeCutLines: e.target.checked })}
                   />
                   <Scissors size={13} />
-                  <ScrambleText text={t.includeCutLines} />
+                  {t.includeCutLines}
                 </label>
 
                 <label className="toggle-label" htmlFor="toggle-guides">
@@ -680,14 +667,14 @@ export function App() {
                     checked={showGuides}
                     onChange={(e) => setShowGuides(e.target.checked)}
                   />
-                  <ScrambleText text={t.showGuides} />
+                  {t.showGuides}
                 </label>
               </div>
 
               {layout.totalLabels > 0 && (
                 <span className="click-hint">
                   <MousePointerClick size={13} />
-                  <ScrambleText text={t.clickLabelHint} />
+                  {t.clickLabelHint}
                 </span>
               )}
             </div>
@@ -706,9 +693,7 @@ export function App() {
               ) : (
                 <XCircle size={17} style={{ flexShrink: 0, marginTop: 1 }} />
               )}
-              <div className="banner-content">
-                <ScrambleText text={resolvedStatusText} />
-              </div>
+              <div className="banner-content">{resolvedStatusText}</div>
             </div>
           )}
 
@@ -717,13 +702,9 @@ export function App() {
             <div className="banner banner-danger" role="alert">
               <XCircle size={17} style={{ flexShrink: 0, marginTop: 1 }} />
               <div className="banner-content">
-                <div className="banner-title">
-                  <ScrambleText text={t.invalidConfigTitle} />
-                </div>
+                <div className="banner-title">{t.invalidConfigTitle}</div>
                 {layout.metrics.issues.map((issue, idx) => (
-                  <div key={idx}>
-                    <ScrambleText text={getLocalizedValidationMessage(issue)} />
-                  </div>
+                  <div key={idx}>{getLocalizedValidationMessage(issue)}</div>
                 ))}
               </div>
             </div>
@@ -734,20 +715,16 @@ export function App() {
             <div className="banner banner-warning" role="alert">
               <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: 1 }} />
               <div className="banner-content">
-                <div className="banner-title">
-                  <ScrambleText text={t.overflowTitle(layout.overflowCount)} />
-                </div>
+                <div className="banner-title">{t.overflowTitle(layout.overflowCount)}</div>
                 <div>
-                  <ScrambleText text={t.overflowPrefix} />{' '}
+                  {t.overflowPrefix}{' '}
                   <strong>
                     {layout.overflowNames.slice(0, 3).join(', ')}
-                    {layout.overflowNames.length > 3 ? (
-                      <ScrambleText text={t.overflowMore(layout.overflowNames.length - 3)} />
-                    ) : (
-                      ''
-                    )}
+                    {layout.overflowNames.length > 3
+                      ? t.overflowMore(layout.overflowNames.length - 3)
+                      : ''}
                   </strong>
-                  <ScrambleText text={t.overflowSuffix} />
+                  {t.overflowSuffix}
                 </div>
               </div>
             </div>
@@ -775,12 +752,8 @@ export function App() {
               />
             ) : !layout.metrics.isValid || !activePage ? (
               <div className="empty-state">
-                <h3 className="empty-title">
-                  <ScrambleText text={t.invalidLayoutTitle} />
-                </h3>
-                <p className="empty-desc">
-                  <ScrambleText text={t.invalidLayoutDesc} />
-                </p>
+                <h3 className="empty-title">{t.invalidLayoutTitle}</h3>
+                <p className="empty-desc">{t.invalidLayoutDesc}</p>
               </div>
             ) : (
               <>
@@ -796,14 +769,9 @@ export function App() {
                   }
                 />
                 <p className="print-tip">
-                  <ScrambleText text={t.printTipPrefix} />{' '}
+                  {t.printTipPrefix} <strong>{t.printTipScale}</strong> {t.printTipMiddle}{' '}
                   <strong>
-                    <ScrambleText text={t.printTipScale} />
-                  </strong>{' '}
-                  <ScrambleText text={t.printTipMiddle} />{' '}
-                  <strong>
-                    {config.labelWidthCm} × {config.labelHeightCm}{' '}
-                    <ScrambleText text={t.printTipUnit} />
+                    {config.labelWidthCm} × {config.labelHeightCm} {t.printTipUnit}
                   </strong>
                 </p>
               </>
@@ -826,7 +794,7 @@ export function App() {
           ) : (
             <Download size={16} />
           )}
-          <ScrambleText text={exportingType === 'pdf' ? t.generatingPdf : t.downloadPdf} />
+          {exportingType === 'pdf' ? t.generatingPdf : t.downloadPdf}
         </button>
 
         <button
@@ -841,7 +809,7 @@ export function App() {
           ) : (
             <FileText size={16} />
           )}
-          <ScrambleText text={exportingType === 'docx' ? t.generatingDocx : t.downloadDocx} />
+          {exportingType === 'docx' ? t.generatingDocx : t.downloadDocx}
         </button>
       </div>
     </div>

@@ -2,7 +2,6 @@ import React from 'react';
 import { Upload, Users } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
 import { getThemeById } from '../themes/nametagThemes';
-import { ScrambleText } from './ScrambleText';
 
 interface EmptyStateHeroProps {
   onFillSample: () => void;
@@ -57,21 +56,13 @@ export const EmptyStateHero: React.FC<EmptyStateHeroProps> = ({
           })}
         </div>
         <span className="empty-showcase-caption">
-          <img
-            src="/icons/puffy/03_trophy_win.png"
-            alt=""
-            className="puffy-pill-icon"
-          />
-          <ScrambleText text={t.emptyPreviewCaption} />
+          <img src="/icons/puffy/03_trophy_win.png" alt="" className="puffy-pill-icon" />
+          {t.emptyPreviewCaption}
         </span>
       </div>
 
-      <h3 className="empty-title">
-        <ScrambleText text={t.emptyTitle} />
-      </h3>
-      <p className="empty-desc">
-        <ScrambleText text={t.emptyDesc} />
-      </p>
+      <h3 className="empty-title">{t.emptyTitle}</h3>
+      <p className="empty-desc">{t.emptyDesc}</p>
 
       <div className="empty-actions">
         <button
@@ -81,7 +72,7 @@ export const EmptyStateHero: React.FC<EmptyStateHeroProps> = ({
           onClick={onFillSample}
         >
           <Users size={15} />
-          <ScrambleText text={t.emptyCta} />
+          {t.emptyCta}
         </button>
         <button
           id="btn-empty-import-csv"
@@ -90,7 +81,7 @@ export const EmptyStateHero: React.FC<EmptyStateHeroProps> = ({
           onClick={onTriggerImport}
         >
           <Upload size={15} />
-          <ScrambleText text={t.emptyImportCta} />
+          {t.emptyImportCta}
         </button>
       </div>
     </div>

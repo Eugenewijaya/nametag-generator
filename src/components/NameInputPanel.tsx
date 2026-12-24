@@ -1,19 +1,9 @@
 import React from 'react';
-import {
-  AlertCircle,
-  Check,
-  Copy,
-  Trash2,
-  Upload,
-  Users,
-  Wand2,
-} from 'lucide-react';
+import { AlertCircle, Check, Copy, Trash2, Upload, Users, Wand2 } from 'lucide-react';
 import { MAX_COPIES_PER_NAME, MIN_COPIES_PER_NAME } from '../engine/layout';
 import type { DuplicateInfo } from '../engine/nameTools';
-import { useScrambleText } from '../hooks/useScrambleText';
 import { useI18n } from '../i18n/useI18n';
 import type { DocumentLayout } from '../types/nametag';
-import { ScrambleText } from './ScrambleText';
 
 interface NameInputPanelProps {
   rawInput: string;
@@ -48,10 +38,6 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
 }) => {
   const { t } = useI18n();
   const hasText = rawInput.trim().length > 0;
-  const placeholderScramble = useScrambleText(t.textareaPlaceholder, 360);
-  const animatedPlaceholder = placeholderScramble.isScrambling
-    ? placeholderScramble.locked + placeholderScramble.scrambled
-    : t.textareaPlaceholder;
 
   const handleCustomCopies = (raw: string) => {
     const parsed = parseInt(raw, 10);
@@ -71,14 +57,14 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
             aria-hidden="true"
           />
           <h2 id="input-section-heading" className="panel-title">
-            <ScrambleText text={t.nameListHeading} />
+            {t.nameListHeading}
           </h2>
         </div>
 
         {hasSavedDraft && hasText && (
           <span className="saved-pill" id="draft-saved-badge">
             <Check size={12} />
-            <ScrambleText text={t.draftSaved} />
+            {t.draftSaved}
           </span>
         )}
       </div>
@@ -94,7 +80,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
             title={t.fillSampleTooltip}
           >
             <Users size={13} />
-            <ScrambleText text={t.fillSample} />
+            {t.fillSample}
           </button>
 
           <button
@@ -106,7 +92,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
             title={t.cleanListTooltip}
           >
             <Wand2 size={13} />
-            <ScrambleText text={t.cleanList} />
+            {t.cleanList}
           </button>
 
           <button
@@ -117,7 +103,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
             title={t.importFileTooltip}
           >
             <Upload size={13} />
-            <ScrambleText text={t.importFile} />
+            {t.importFile}
           </button>
 
           <button
@@ -129,7 +115,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
             title={t.clearTooltip}
           >
             <Trash2 size={13} />
-            <ScrambleText text={t.clear} />
+            {t.clear}
           </button>
         </div>
 
@@ -138,7 +124,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
           className="name-textarea"
           value={rawInput}
           onChange={(e) => onChangeInput(e.target.value)}
-          placeholder={animatedPlaceholder}
+          placeholder={t.textareaPlaceholder}
           spellCheck={false}
           aria-label={t.textareaAria}
         />
@@ -148,7 +134,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
           <div className="duplicate-bar" id="duplicate-warning" role="status">
             <span className="duplicate-text">
               <AlertCircle size={14} style={{ flexShrink: 0 }} />
-              <ScrambleText text={t.duplicatesDetected(duplicates.extraCount)} />
+              {t.duplicatesDetected(duplicates.extraCount)}
             </span>
             <button
               id="btn-dedupe-names"
@@ -156,24 +142,22 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
               className="btn-inline-action"
               onClick={onRemoveDuplicates}
             >
-              <ScrambleText text={t.removeDuplicates} />
+              {t.removeDuplicates}
             </button>
           </div>
         )}
 
-        <p className="input-helper">
-          <ScrambleText text={t.inputHelper} />
-        </p>
+        <p className="input-helper">{t.inputHelper}</p>
 
         {/* Copies per Name Selector (auto 2x by default, fully customizable) */}
         <div className="copies-card">
           <div className="copies-header">
             <span className="copies-label">
               <Copy size={13} />
-              <ScrambleText text={t.copiesLabel} />
+              {t.copiesLabel}
             </span>
             <span className="copies-hint" id="copies-hint-text">
-              <ScrambleText text={t.copiesHint(copiesPerName)} />
+              {t.copiesHint(copiesPerName)}
             </span>
           </div>
 
@@ -235,33 +219,25 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
             <span id="stat-total-names" className="stat-value">
               {layout.names.length}
             </span>
-            <span className="stat-label">
-              <ScrambleText text={t.statNames} />
-            </span>
+            <span className="stat-label">{t.statNames}</span>
           </div>
           <div className="stat-box">
             <span id="stat-total-labels" className="stat-value">
               {layout.totalLabels}
             </span>
-            <span className="stat-label">
-              <ScrambleText text={t.statLabels} />
-            </span>
+            <span className="stat-label">{t.statLabels}</span>
           </div>
           <div className="stat-box">
             <span id="stat-capacity" className="stat-value">
               {layout.metrics.capacityPerPage}
             </span>
-            <span className="stat-label">
-              <ScrambleText text={t.statPerPage} />
-            </span>
+            <span className="stat-label">{t.statPerPage}</span>
           </div>
           <div className="stat-box">
             <span id="stat-total-pages" className="stat-value">
               {layout.totalPages}
             </span>
-            <span className="stat-label">
-              <ScrambleText text={t.statPages} />
-            </span>
+            <span className="stat-label">{t.statPages}</span>
           </div>
         </div>
       </div>

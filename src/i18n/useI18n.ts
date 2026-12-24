@@ -1,11 +1,17 @@
 import { createContext, useContext } from 'react';
 import type { Locale, TranslationDictionary } from './translations';
 
+export type LanguageTransitionPhase = 'idle' | 'entering' | 'loading' | 'exiting';
+
+export interface LanguageTransitionState {
+  phase: LanguageTransitionPhase;
+  targetLocale: Locale;
+}
+
 export interface I18nContextValue {
   locale: Locale;
-  previousLocale: Locale;
-  transitionId: number;
   t: TranslationDictionary;
+  transition: LanguageTransitionState;
   setLocale: (next: Locale) => void;
 }
 
