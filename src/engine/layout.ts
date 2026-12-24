@@ -1,4 +1,4 @@
-import { assignThemes, COLORFUL_THEMES } from '../themes/nametagThemes';
+import { assignThemes, COLORFUL_THEMES, getThemeById } from '../themes/nametagThemes';
 import type {
   DocumentLayout,
   GridMetrics,
@@ -31,10 +31,12 @@ export const DEFAULT_PRINT_CONFIG: PrintConfig = {
   verticalGapMm: 0,
   fontSizeMode: 'auto',
   manualFontSizePt: 13,
+  includeCutLines: true,
   themeMode: 'random',
   themePool: 'all',
   customThemeIds: COLORFUL_THEMES.map((t) => t.id),
   selectedThemeId: 'backpack',
+  themeOverrides: {},
   shuffleSeed: 4201,
 };
 
@@ -238,7 +240,8 @@ export function buildDocumentLayout(names: string[], config: PrintConfig): Docum
       const localIndex = i - startIdx;
       const row = Math.floor(localIndex / metrics.columns);
       const col = localIndex % metrics.columns;
-      const theme = assignedThemes[i];
+      const overrideId = config.themeOverrides?.[i];
+      const theme = overrideId ? getThemeById(overrideId) : assignedThemes[i];
       const labelName = expandedNames[i];
 
       const xMm = metrics.offsetXMm + col * (metrics.labelWidthMm + config.horizontalGapMm);
@@ -261,6 +264,7 @@ export function buildDocumentLayout(names: string[], config: PrintConfig): Docum
         index: i,
         name: labelName,
         theme,
+        isThemeOverridden: Boolean(overrideId),
         row,
         col,
         xMm,

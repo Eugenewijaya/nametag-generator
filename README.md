@@ -4,21 +4,17 @@ Aplikasi web client-side untuk membuat dan mencetak label nama anak secara massa
 
 ## Fitur Utama
 
-- **Input Nama Massal & Salinan Otomatis 2×**: Mendukung paste langsung dari Excel / Google Sheets (1 baris = 1 nama). Secara default 1 nama otomatis menghasilkan **2 label** berdampingan di kertas (dengan tema berbeda) dan bisa disesuaikan bebas (`1×`, `2×`, `3×`, `4×`, hingga `50×`).
-- **Dimensi Fisik Presisi**: Default standar **5 × 3,5 cm** (`50 × 35 mm` / `141,73 × 99,21 pt`) yang dipertahankan konsisten antara pratinjau, PDF, dan DOCX (dapat dikonfigurasi bila diperlukan).
-- **Kertas A4 & A5 + Orientasi**: Mendukung **A4** (`210 × 297 mm`) dan **A5** (`148 × 210 mm`) dalam orientasi **Portrait** maupun **Landscape**, lengkap dengan pengaturan margin halaman dan jarak antarlabel (horizontal & vertikal).
-- **Perhitungan Grid & Multi-Halaman Otomatis**: Menghitung kolom, baris, kapasitas per halaman, serta jumlah halaman secara real-time dengan validasi konfigurasi cetak.
+- **Smart Input Nama Massal & Salinan Otomatis 2×**: Mendukung paste dari WhatsApp, Excel, atau Google Sheets, tombol 1-klik **Rapikan WA** (hapus nomor urut `1.`/`2)`/`-` & otomatis *Title Case*), deteksi + hapus duplikat, impor file `.csv`/`.txt`, serta **Auto-Save Draft** lokal di browser. Secara default 1 nama otomatis menghasilkan **2 label** berdampingan dan bisa disesuaikan bebas (`1×`–`50×`).
+- **Dimensi Fisik Presisi**: Default standar **5 × 3,5 cm** (`50 × 35 mm` / `141,73 × 99,21 pt`) dengan pengaturan lanjutan (ukuran label, margin, jarak H/V, font manual) yang tersusun ringkas.
+- **Pratinjau Interaktif & Cetak Praktis**: Dilengkapi kontrol **Zoom (`70%–160%`)**, **Acak Tema**, **Print Langsung**, **Garis Potong PDF (*Cut Lines*)**, serta **klik langsung label di kertas** untuk mengganti tema per individu.
 - **12+ Tema NameTag Anak Kawaii + Acak Otomatis**:
-  - 4 tema referensi template asli (*Tas Sekolah Ungu*, *Wadah Pensil Merah*, *Pesawat Kertas Pink*, *Pensil Ceria Kuning*).
-  - 8 tema anak tambahan (*Roket Angkasa*, *Dino Lucu*, *Pelangi Awan*, *Bintang Ceria*, *Paus Laut*, *Cupcake Manis*, *Rubah Lucu*, *Buku Pintar*) + 1 tema *Klasik Minimalis*.
-  - Mode default **Acak Otomatis** mendistribusikan tema secara seimbang (menghindari tema identik bersebelahan) lengkap dengan tombol **Acak Ulang**, pilihan koleksi tema, atau mode **Satu Tema**.
-- **Ikon UI Web 3D Puffy Soft-Clay**: Antarmuka web (logo header, favicon, ikon panel, dan empty state) menggunakan ikon 3D soft-clay dari [bagaspng/blender-puffy-icons-skill](https://github.com/bagaspng/blender-puffy-icons-skill) (MIT License), sementara ilustrasi label nama anak tetap mempertahankan gaya kawaii aslinya.
-- **Automatic Font Sizing**: Mengukur lebar karakter aktual (`Fredoka One`) menggunakan Canvas 2D, otomatis menyesuaikan ukuran font dan membungkus teks panjang tanpa memotong karakter, serta menampilkan peringatan pada preview bila teks terlalu panjang.
+  - 4 tema referensi template asli (*Tas Sekolah Ungu*, *Wadah Pensil Merah*, *Pesawat Kertas Pink*, *Pensil Ceria Kuning*) + 8 tema anak tambahan + 1 *Klasik Minimalis*.
+- **Ikon UI Web 3D Puffy Soft-Clay**: Antarmuka web (logo header, favicon, ikon panel, dan showcase) menggunakan ikon 3D soft-clay dari [bagaspng/blender-puffy-icons-skill](https://github.com/bagaspng/blender-puffy-icons-skill) (MIT License), sementara ilustrasi label nama anak tetap mempertahankan gaya kawaii aslinya.
 - **Export PDF & DOCX di Browser**:
-  - **PDF (`jsPDF`)**: Acuan utama cetak presisi dengan font `Fredoka One` tertanam, koordinat millimeter murni, dan dukungan multi-halaman.
+  - **PDF (`jsPDF`)**: Acuan cetak presisi dengan font `Fredoka One` tertanam, opsi garis potong tipis, dan dukungan multi-halaman.
   - **DOCX (`docx`)**: Struktur tabel Word dengan ukuran halaman & cell presisi dalam satuan twips agar tetap mudah diedit di Microsoft Word.
 - **Multi-Bahasa (ID / EN / 简体中文) + Transisi Teks Acak**: Tombol pemilih bahasa di sudut kanan atas untuk menerjemahkan seluruh antarmuka secara instan dengan animasi transisi huruf acak (*scramble decode*).
-- **Responsif di Semua Perangkat**: Layout adaptif dari ponsel kompak (`320px`) hingga desktop lebar, dengan navigasi cepat mobile, panel pengaturan yang dapat dilipat, dan pratinjau sticky di desktop.
+- **Pengalaman Native di Semua Perangkat**: Desktop 2-kolom dengan pratinjau sticky, dan di HP/Tablet menggunakan **3-Tab fokus (`Nama` · `Atur & Tema` · `Preview`)** + **Bottom Action Bar** di jangkauan ibu jari.
 
 ## Teknologi yang Digunakan
 

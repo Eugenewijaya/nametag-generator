@@ -1,6 +1,15 @@
 import React from 'react';
-import { Copy, Sparkles, Trash2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  Trash2,
+  Upload,
+  Users,
+  Wand2,
+} from 'lucide-react';
 import { MAX_COPIES_PER_NAME, MIN_COPIES_PER_NAME } from '../engine/layout';
+import type { DuplicateInfo } from '../engine/nameTools';
 import { useScrambleText } from '../hooks/useScrambleText';
 import { useI18n } from '../i18n/useI18n';
 import type { DocumentLayout } from '../types/nametag';
@@ -9,9 +18,14 @@ import { ScrambleText } from './ScrambleText';
 interface NameInputPanelProps {
   rawInput: string;
   copiesPerName: number;
+  hasSavedDraft: boolean;
+  duplicates: DuplicateInfo;
   onChangeInput: (value: string) => void;
   onChangeCopies: (copies: number) => void;
   onFillSample: () => void;
+  onCleanList: () => void;
+  onTriggerImport: () => void;
+  onRemoveDuplicates: () => void;
   onClear: () => void;
   layout: DocumentLayout;
 }
@@ -21,9 +35,14 @@ const QUICK_COPY_PRESETS = [1, 2, 3, 4] as const;
 export const NameInputPanel: React.FC<NameInputPanelProps> = ({
   rawInput,
   copiesPerName,
+  hasSavedDraft,
+  duplicates,
   onChangeInput,
   onChangeCopies,
   onFillSample,
+  onCleanList,
+  onTriggerImport,
+  onRemoveDuplicates,
   onClear,
   layout,
 }) => {
@@ -56,32 +75,64 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
           </h2>
         </div>
 
-        <div className="panel-header-actions">
+        {hasSavedDraft && hasText && (
+          <span className="saved-pill" id="draft-saved-badge">
+            <Check size={12} />
+            <ScrambleText text={t.draftSaved} />
+          </span>
+        )}
+      </div>
+
+      <div className="panel-body">
+        {/* Compact Smart Input Action Bar */}
+        <div className="input-tools-bar">
           <button
             id="btn-fill-sample"
             type="button"
-            className="btn btn-ghost"
+            className="tool-chip-btn"
             onClick={onFillSample}
             title={t.fillSampleTooltip}
           >
-            <Sparkles size={14} />
+            <Users size={13} />
             <ScrambleText text={t.fillSample} />
           </button>
+
+          <button
+            id="btn-clean-names"
+            type="button"
+            className="tool-chip-btn"
+            onClick={onCleanList}
+            disabled={!hasText}
+            title={t.cleanListTooltip}
+          >
+            <Wand2 size={13} />
+            <ScrambleText text={t.cleanList} />
+          </button>
+
+          <button
+            id="btn-import-csv"
+            type="button"
+            className="tool-chip-btn"
+            onClick={onTriggerImport}
+            title={t.importFileTooltip}
+          >
+            <Upload size={13} />
+            <ScrambleText text={t.importFile} />
+          </button>
+
           <button
             id="btn-clear-input"
             type="button"
-            className="btn btn-danger-ghost"
+            className="tool-chip-btn tool-chip-danger"
             onClick={onClear}
             disabled={!hasText}
             title={t.clearTooltip}
           >
-            <Trash2 size={14} />
+            <Trash2 size={13} />
             <ScrambleText text={t.clear} />
           </button>
         </div>
-      </div>
 
-      <div className="panel-body">
         <textarea
           id="names-textarea"
           className="name-textarea"
@@ -91,6 +142,24 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
           spellCheck={false}
           aria-label={t.textareaAria}
         />
+
+        {/* Inline Duplicate Detection Notice */}
+        {duplicates.extraCount > 0 && (
+          <div className="duplicate-bar" id="duplicate-warning" role="status">
+            <span className="duplicate-text">
+              <AlertCircle size={14} style={{ flexShrink: 0 }} />
+              <ScrambleText text={t.duplicatesDetected(duplicates.extraCount)} />
+            </span>
+            <button
+              id="btn-dedupe-names"
+              type="button"
+              className="btn-inline-action"
+              onClick={onRemoveDuplicates}
+            >
+              <ScrambleText text={t.removeDuplicates} />
+            </button>
+          </div>
+        )}
 
         <p className="input-helper">
           <ScrambleText text={t.inputHelper} />
@@ -160,6 +229,7 @@ export const NameInputPanel: React.FC<NameInputPanelProps> = ({
           </div>
         </div>
 
+        {/* Live Counters */}
         <div className="stats-grid" aria-label={t.statsAria}>
           <div className="stat-box">
             <span id="stat-total-names" className="stat-value">

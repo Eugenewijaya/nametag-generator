@@ -21,23 +21,38 @@ export interface TranslationDictionary {
   generatingPdf: string;
   downloadDocx: string;
   generatingDocx: string;
+  printNow: string;
+  printingNow: string;
   tooltipEnterNamesFirst: string;
   tooltipDownloadPdf: string;
   tooltipDownloadDocx: string;
+  tooltipPrintNow: string;
 
-  // Mobile quick nav
-  mobileNavInput: string;
-  mobileNavPreview: (totalLabels: number) => string;
+  // Mobile 3-tab navigation
+  mobileTabsAria: string;
+  mobileTabNames: string;
+  mobileTabStyle: string;
+  mobileTabPreview: (totalLabels: number) => string;
 
-  // Name input panel
+  // Name input panel & smart tools
   nameListHeading: string;
+  draftSaved: string;
   fillSample: string;
   fillSampleTooltip: string;
+  cleanList: string;
+  cleanListTooltip: string;
+  importFile: string;
+  importFileTooltip: string;
   clear: string;
   clearTooltip: string;
   textareaPlaceholder: string;
   textareaAria: string;
   inputHelper: string;
+  duplicatesDetected: (count: number) => string;
+  removeDuplicates: string;
+  cleanedStatus: (count: number) => string;
+  importedStatus: (count: number, filename: string) => string;
+  importEmptyError: string;
   copiesLabel: string;
   copiesAria: string;
   copiesCustomAria: string;
@@ -49,8 +64,10 @@ export interface TranslationDictionary {
   statPages: string;
   sampleNames: string[];
 
-  // Print config panel
-  printSettingsHeading: string;
+  // Print config panel (Progressive Disclosure)
+  paperAndThemeHeading: string;
+  advancedSettingsHeading: string;
+  advancedSummary: (wCm: number, hCm: number, marginMm: number, fontLabel: string) => string;
   resetLabelSize: string;
   resetLabelSizeTooltip: string;
   paperAndOrientation: string;
@@ -68,6 +85,7 @@ export interface TranslationDictionary {
   fontSizeHeading: string;
   fontSizeModeAria: string;
   fontAuto: string;
+  fontAutoShort: string;
   fontManual: string;
   manualFontAria: string;
 
@@ -87,13 +105,24 @@ export interface TranslationDictionary {
   toggleThemeTooltip: (themeName: string) => string;
   themeNames: Record<string, string>;
 
-  // Preview toolbar & canvas
+  // Interactive preview workspace
   previewSectionAria: string;
   labelShort: string;
   gridWord: string;
   perPageUnit: string;
   copiesPill: (copies: number) => string;
   showGuides: string;
+  includeCutLines: string;
+  zoomOutAria: string;
+  zoomInAria: string;
+  zoomResetAria: string;
+  clickLabelHint: string;
+  overrideCountBadge: (count: number) => string;
+  resetAllOverrides: string;
+  labelPopoverTitle: (labelNumber: number) => string;
+  labelFontMeta: (pt: number) => string;
+  resetLabelTheme: string;
+  closePopoverAria: string;
   pagerAria: string;
   prevPageAria: string;
   nextPageAria: string;
@@ -124,9 +153,11 @@ export interface TranslationDictionary {
   ) => string;
 
   // Empty & error states
+  emptyPreviewCaption: string;
   emptyTitle: string;
   emptyDesc: string;
   emptyCta: string;
+  emptyImportCta: string;
   invalidLayoutTitle: string;
   invalidLayoutDesc: string;
   printTipPrefix: string;
@@ -145,27 +176,42 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     generatingPdf: 'Membuat PDF...',
     downloadDocx: 'Download DOCX',
     generatingDocx: 'Membuat DOCX...',
+    printNow: 'Print',
+    printingNow: 'Menyiapkan...',
     tooltipEnterNamesFirst: 'Masukkan daftar nama terlebih dahulu',
     tooltipDownloadPdf: 'Unduh dokumen PDF siap cetak presisi',
     tooltipDownloadDocx: 'Unduh dokumen Microsoft Word (.docx)',
+    tooltipPrintNow: 'Cetak langsung dengan ukuran presisi',
 
-    mobileNavInput: 'Input & Pengaturan',
-    mobileNavPreview: (totalLabels) =>
-      totalLabels > 0 ? `Pratinjau (${totalLabels})` : 'Pratinjau',
+    mobileTabsAria: 'Navigasi tampilan',
+    mobileTabNames: 'Nama',
+    mobileTabStyle: 'Atur & Tema',
+    mobileTabPreview: (totalLabels) =>
+      totalLabels > 0 ? `Preview (${totalLabels})` : 'Preview',
 
     nameListHeading: 'Daftar Nama',
-    fillSample: 'Isi Contoh',
-    fillSampleTooltip: 'Isi dengan daftar contoh nama',
+    draftSaved: 'Tersimpan otomatis',
+    fillSample: 'Contoh',
+    fillSampleTooltip: 'Isi dengan daftar 12 contoh nama',
+    cleanList: 'Rapikan WA',
+    cleanListTooltip: 'Hapus nomor urut (1., 2), -) & rapikan kapitalisasi otomatis',
+    importFile: 'CSV/TXT',
+    importFileTooltip: 'Impor daftar nama dari file .csv atau .txt',
     clear: 'Hapus',
     clearTooltip: 'Hapus semua nama',
     textareaPlaceholder:
-      'Masukkan satu nama per baris...\n\nContoh:\nAndi Pratama\nBudi Santoso\nCitra Maharani\nDewi Anggraini\n\nMendukung copy-paste langsung dari Excel atau Google Sheets.',
+      'Masukkan atau tempel satu nama per baris...\n\nContoh (boleh dari WhatsApp / Excel):\n1. Andi Pratama\n2. BUDI SANTOSO\n3. Citra Maharani',
     textareaAria: 'Daftar nama satu per baris',
-    inputHelper: 'Satu baris = satu nama. Baris kosong & spasi berlebih dibersihkan otomatis.',
+    inputHelper: 'Mendukung copy-paste dari WhatsApp, Excel, atau Google Sheets.',
+    duplicatesDetected: (count) => `${count} nama duplikat terdeteksi`,
+    removeDuplicates: 'Hapus Duplikat',
+    cleanedStatus: (count) => `Daftar dirapikan (${count} nama siap dicetak).`,
+    importedStatus: (count, filename) => `${count} nama diimpor dari ${filename}.`,
+    importEmptyError: 'Tidak ada nama yang ditemukan di dalam file tersebut.',
     copiesLabel: 'Salinan per Nama',
     copiesAria: 'Jumlah label per nama',
     copiesCustomAria: 'Jumlah salinan custom per nama',
-    copiesHint: (copies) => `1 nama → otomatis ${copies} label di kertas`,
+    copiesHint: (copies) => `1 nama → otomatis ${copies} label`,
     statsAria: 'Ringkasan jumlah label dan halaman',
     statNames: 'Nama',
     statLabels: 'Label',
@@ -186,7 +232,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       'Muhammad Fathan Alfarizi',
     ],
 
-    printSettingsHeading: 'Pengaturan Cetak',
+    paperAndThemeHeading: 'Kertas & Tema',
+    advancedSettingsHeading: 'Pengaturan Lanjutan',
+    advancedSummary: (w, h, m, font) => `${w}×${h} cm · Margin ${m} mm · ${font}`,
     resetLabelSize: 'Reset 5×3,5',
     resetLabelSizeTooltip: 'Kembalikan ke ukuran standar 5 × 3,5 cm',
     paperAndOrientation: 'Kertas & Orientasi',
@@ -204,19 +252,20 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     fontSizeHeading: 'Ukuran Font',
     fontSizeModeAria: 'Mode Ukuran Font',
     fontAuto: 'Otomatis (Disarankan)',
+    fontAutoShort: 'Font Auto',
     fontManual: 'Manual',
     manualFontAria: 'Ukuran font manual dalam point',
 
     themesHeading: 'Tema NameTag',
-    reshuffle: 'Acak Ulang',
+    reshuffle: 'Acak Tema',
     reshuffleTooltip: 'Acak ulang distribusi tema pada semua label',
     themeModeAria: 'Mode Tema',
     themeModeRandom: 'Acak Otomatis',
     themeModeSingle: 'Satu Tema',
     themePoolAria: 'Pilihan Koleksi Tema Acak',
     poolAll: 'Semua (12)',
-    poolTemplate: 'Template Asli (4)',
-    poolCustom: 'Pilih Custom',
+    poolTemplate: 'Asli (4)',
+    poolCustom: 'Custom',
     themeGridAria: 'Daftar tema nametag',
     useThemeTooltip: (name) => `Gunakan tema ${name}`,
     toggleThemeTooltip: (name) => `Klik untuk mengaktifkan/nonaktifkan ${name} dalam acakan`,
@@ -242,6 +291,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     perPageUnit: 'hal',
     copiesPill: (copies) => `${copies}×/nama`,
     showGuides: 'Garis bantu',
+    includeCutLines: 'Garis potong PDF',
+    zoomOutAria: 'Perkecil pratinjau',
+    zoomInAria: 'Perbesar pratinjau',
+    zoomResetAria: 'Reset zoom ke 100%',
+    clickLabelHint: 'Klik label mana saja di kertas untuk ganti tema satuan',
+    overrideCountBadge: (count) => `${count} custom`,
+    resetAllOverrides: 'Reset Custom',
+    labelPopoverTitle: (num) => `Label #${num}`,
+    labelFontMeta: (pt) => `Font ${pt} pt`,
+    resetLabelTheme: 'Kembalikan ke Acak',
+    closePopoverAria: 'Tutup pemilih tema label',
     pagerAria: 'Navigasi halaman pratinjau',
     prevPageAria: 'Halaman sebelumnya',
     nextPageAria: 'Halaman berikutnya',
@@ -269,16 +329,18 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     validationLabelNoFit: (lw, lh, paper, ori) =>
       `Label ukuran ${lw} × ${lh} cm tidak muat di area cetak kertas ${paper} ${ori}. Kurangi margin atau sesuaikan ukuran.`,
 
-    emptyTitle: 'Belum ada nama dimasukkan',
+    emptyPreviewCaption: 'Contoh hasil label siap cetak 5 × 3,5 cm',
+    emptyTitle: 'Siap cetak label nama anak dalam hitungan detik',
     emptyDesc:
-      'Ketik atau tempel (paste) daftar nama dari Excel / Google Sheets. Setiap 1 nama otomatis menghasilkan 2 label di kertas dan bisa disesuaikan.',
+      'Tempel daftar nama dari WhatsApp, Excel, atau Google Sheets. Setiap 1 nama otomatis menghasilkan 2 label berbeda warna dan siap dipotong.',
     emptyCta: 'Coba Contoh 12 Nama',
+    emptyImportCta: 'Import CSV / TXT',
     invalidLayoutTitle: 'Layout tidak dapat ditampilkan',
     invalidLayoutDesc:
-      'Periksa kembali pengaturan margin, ukuran label, atau ukuran kertas pada panel pengaturan agar minimal 1 label muat di halaman.',
-    printTipPrefix: 'Tips cetak presisi: Saat mencetak file PDF, pastikan skala print diatur ke',
+      'Periksa kembali pengaturan margin, ukuran label, atau ukuran kertas pada Pengaturan Lanjutan agar minimal 1 label muat di halaman.',
+    printTipPrefix: 'Tips cetak presisi: Saat mencetak PDF, pastikan skala print diatur ke',
     printTipScale: '100% / Actual Size',
-    printTipMiddle: 'agar dimensi fisik label tetap tepat',
+    printTipMiddle: 'agar dimensi fisik label tepat',
     printTipUnit: 'cm.',
   },
 
@@ -291,26 +353,41 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     generatingPdf: 'Generating PDF...',
     downloadDocx: 'Download DOCX',
     generatingDocx: 'Generating DOCX...',
+    printNow: 'Print',
+    printingNow: 'Preparing...',
     tooltipEnterNamesFirst: 'Enter a list of names first',
     tooltipDownloadPdf: 'Download print-ready precision PDF document',
     tooltipDownloadDocx: 'Download editable Microsoft Word (.docx) document',
+    tooltipPrintNow: 'Print directly at exact physical scale',
 
-    mobileNavInput: 'Input & Settings',
-    mobileNavPreview: (totalLabels) => (totalLabels > 0 ? `Preview (${totalLabels})` : 'Preview'),
+    mobileTabsAria: 'View navigation',
+    mobileTabNames: 'Names',
+    mobileTabStyle: 'Style & Setup',
+    mobileTabPreview: (totalLabels) => (totalLabels > 0 ? `Preview (${totalLabels})` : 'Preview'),
 
     nameListHeading: 'Name List',
-    fillSample: 'Fill Sample',
-    fillSampleTooltip: 'Fill with sample names',
+    draftSaved: 'Auto-saved',
+    fillSample: 'Sample',
+    fillSampleTooltip: 'Fill with 12 sample names',
+    cleanList: 'Clean List',
+    cleanListTooltip: 'Strip numbered/bulleted markers (1., 2), -) & fix capitalization',
+    importFile: 'CSV/TXT',
+    importFileTooltip: 'Import names from a .csv or .txt file',
     clear: 'Clear',
     clearTooltip: 'Clear all names',
     textareaPlaceholder:
-      'Enter one name per line...\n\nExample:\nEmma Johnson\nLiam Carter\nSophia Martinez\nNoah Williams\n\nSupports direct copy-paste from Excel or Google Sheets.',
+      'Type or paste one name per line...\n\nExample (WhatsApp / Excel paste works too):\n1. Emma Johnson\n2. LIAM CARTER\n3. Sophia Martinez',
     textareaAria: 'Name list, one per line',
-    inputHelper: 'One line = one name. Blank lines & extra spaces are cleaned automatically.',
+    inputHelper: 'Supports pasting from WhatsApp, Excel, or Google Sheets.',
+    duplicatesDetected: (count) => `${count} duplicate name${count === 1 ? '' : 's'} detected`,
+    removeDuplicates: 'Remove Duplicates',
+    cleanedStatus: (count) => `List cleaned (${count} names ready to print).`,
+    importedStatus: (count, filename) => `Imported ${count} names from ${filename}.`,
+    importEmptyError: 'No names were found in the uploaded file.',
     copiesLabel: 'Copies per Name',
     copiesAria: 'Labels generated per name',
     copiesCustomAria: 'Custom copies per name',
-    copiesHint: (copies) => `1 name → auto ${copies} label${copies === 1 ? '' : 's'} on sheet`,
+    copiesHint: (copies) => `1 name → auto ${copies} label${copies === 1 ? '' : 's'}`,
     statsAria: 'Label and page count summary',
     statNames: 'Names',
     statLabels: 'Labels',
@@ -331,7 +408,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       'Alexander Benjamin Brooks',
     ],
 
-    printSettingsHeading: 'Print Settings',
+    paperAndThemeHeading: 'Paper & Themes',
+    advancedSettingsHeading: 'Advanced Settings',
+    advancedSummary: (w, h, m, font) => `${w}×${h} cm · Margin ${m} mm · ${font}`,
     resetLabelSize: 'Reset 5×3.5',
     resetLabelSizeTooltip: 'Reset to standard 5 × 3.5 cm size',
     paperAndOrientation: 'Paper & Orientation',
@@ -349,11 +428,12 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     fontSizeHeading: 'Font Size',
     fontSizeModeAria: 'Font Size Mode',
     fontAuto: 'Auto (Recommended)',
+    fontAutoShort: 'Auto Font',
     fontManual: 'Manual',
     manualFontAria: 'Manual font size in points',
 
     themesHeading: 'NameTag Themes',
-    reshuffle: 'Reshuffle',
+    reshuffle: 'Shuffle',
     reshuffleTooltip: 'Reshuffle theme distribution across all labels',
     themeModeAria: 'Theme Mode',
     themeModeRandom: 'Auto Random',
@@ -386,7 +466,18 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     gridWord: 'Grid',
     perPageUnit: 'page',
     copiesPill: (copies) => `${copies}×/name`,
-    showGuides: 'Print guides',
+    showGuides: 'Guides',
+    includeCutLines: 'PDF cut lines',
+    zoomOutAria: 'Zoom out preview',
+    zoomInAria: 'Zoom in preview',
+    zoomResetAria: 'Reset zoom to 100%',
+    clickLabelHint: 'Click any label on the sheet to customize its theme',
+    overrideCountBadge: (count) => `${count} custom`,
+    resetAllOverrides: 'Reset Custom',
+    labelPopoverTitle: (num) => `Label #${num}`,
+    labelFontMeta: (pt) => `Font ${pt} pt`,
+    resetLabelTheme: 'Reset to Auto',
+    closePopoverAria: 'Close label theme picker',
     pagerAria: 'Preview page navigation',
     prevPageAria: 'Previous page',
     nextPageAria: 'Next page',
@@ -414,13 +505,15 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     validationLabelNoFit: (lw, lh, paper, ori) =>
       `A ${lw} × ${lh} cm label does not fit within ${paper} ${ori} printable area. Reduce margins or adjust dimensions.`,
 
-    emptyTitle: 'No names entered yet',
+    emptyPreviewCaption: 'Preview of print-ready 5 × 3.5 cm kids labels',
+    emptyTitle: 'Ready to print kids name labels in seconds',
     emptyDesc:
-      'Type or paste names from Excel or Google Sheets. Each entered name automatically generates 2 labels on the sheet and can be customized anytime.',
+      'Paste names from WhatsApp, Excel, or Google Sheets. Each entered name automatically generates 2 distinct themed labels ready for cutting.',
     emptyCta: 'Try 12 Sample Names',
+    emptyImportCta: 'Import CSV / TXT',
     invalidLayoutTitle: 'Unable to display layout',
     invalidLayoutDesc:
-      'Check your margins, label dimensions, or paper size in Print Settings so at least 1 label fits per page.',
+      'Check your margins, label dimensions, or paper size under Advanced Settings so at least 1 label fits per page.',
     printTipPrefix: 'Print accuracy tip: When printing the PDF, set print scale to',
     printTipScale: '100% / Actual Size',
     printTipMiddle: 'so each label remains exactly',
@@ -435,26 +528,41 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     generatingPdf: '正在生成 PDF...',
     downloadDocx: '下载 DOCX',
     generatingDocx: '正在生成 DOCX...',
+    printNow: '打印',
+    printingNow: '准备中...',
     tooltipEnterNamesFirst: '请先输入姓名列表',
     tooltipDownloadPdf: '下载精准可打印的 PDF 文档',
     tooltipDownloadDocx: '下载可编辑的 Microsoft Word (.docx) 文档',
+    tooltipPrintNow: '直接以精准物理尺寸打印',
 
-    mobileNavInput: '输入与设置',
-    mobileNavPreview: (totalLabels) => (totalLabels > 0 ? `预览 (${totalLabels})` : '预览'),
+    mobileTabsAria: '页面视图切换',
+    mobileTabNames: '姓名',
+    mobileTabStyle: '主题与设置',
+    mobileTabPreview: (totalLabels) => (totalLabels > 0 ? `预览 (${totalLabels})` : '预览'),
 
     nameListHeading: '姓名列表',
-    fillSample: '填充示例',
-    fillSampleTooltip: '填入示例姓名列表',
+    draftSaved: '已自动保存',
+    fillSample: '示例',
+    fillSampleTooltip: '填入 12 个示例姓名',
+    cleanList: '一键整理',
+    cleanListTooltip: '自动清除序号（1.、2)、-）并规范英文大小写',
+    importFile: '导入文件',
+    importFileTooltip: '从 .csv 或 .txt 文件导入姓名名单',
     clear: '清空',
     clearTooltip: '清空所有姓名',
     textareaPlaceholder:
-      '每行输入一个姓名...\n\n示例：\n陈小明\n林思涵\n王子轩\n张雨桐\n\n支持直接从 Excel 或 Google Sheets 复制粘贴。',
+      '每行输入或粘贴一个姓名...\n\n示例（支持直接粘贴微信群/Excel名单）：\n1. 陈小明\n2. 林思涵\n3. 王子轩',
     textareaAria: '姓名列表，每行一个姓名',
-    inputHelper: '每行输入一个姓名。空行和多余空格将自动清理。',
+    inputHelper: '支持从微信/WhatsApp、Excel 或 Google Sheets 直接粘贴。',
+    duplicatesDetected: (count) => `检测到 ${count} 个重复姓名`,
+    removeDuplicates: '一键去重',
+    cleanedStatus: (count) => `名单已整理完成（共 ${count} 个姓名）。`,
+    importedStatus: (count, filename) => `已从 ${filename} 导入 ${count} 个姓名。`,
+    importEmptyError: '该文件中未识别到有效姓名。',
     copiesLabel: '每人标签份数',
     copiesAria: '每个姓名生成的标签份数',
     copiesCustomAria: '自定义每人份数',
-    copiesHint: (copies) => `输入 1 个姓名 → 纸张自动生成 ${copies} 个标签`,
+    copiesHint: (copies) => `1 个姓名 → 自动生成 ${copies} 个标签`,
     statsAria: '标签与页数统计',
     statNames: '姓名数',
     statLabels: '标签数',
@@ -475,7 +583,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       '欧阳慕容子轩',
     ],
 
-    printSettingsHeading: '打印设置',
+    paperAndThemeHeading: '纸张与主题',
+    advancedSettingsHeading: '高级设置',
+    advancedSummary: (w, h, m, font) => `${w}×${h} cm · 边距 ${m} mm · ${font}`,
     resetLabelSize: '重置 5×3.5',
     resetLabelSizeTooltip: '恢复标准 5 × 3.5 厘米尺寸',
     paperAndOrientation: '纸张与方向',
@@ -493,6 +603,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     fontSizeHeading: '字体大小',
     fontSizeModeAria: '字体大小模式',
     fontAuto: '自动适配（推荐）',
+    fontAutoShort: '自动字号',
     fontManual: '手动设置',
     manualFontAria: '手动设置字号（磅）',
 
@@ -504,7 +615,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     themeModeSingle: '单一主题',
     themePoolAria: '随机主题池选择',
     poolAll: '全部 (12)',
-    poolTemplate: '原版模板 (4)',
+    poolTemplate: '原版 (4)',
     poolCustom: '自定义',
     themeGridAria: '姓名贴主题列表',
     useThemeTooltip: (name) => `使用「${name}」主题`,
@@ -530,7 +641,18 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     gridWord: '网格',
     perPageUnit: '页',
     copiesPill: (copies) => `每人 ${copies} 份`,
-    showGuides: '辅助参考线',
+    showGuides: '参考线',
+    includeCutLines: 'PDF 裁剪线',
+    zoomOutAria: '缩小预览',
+    zoomInAria: '放大预览',
+    zoomResetAria: '重置缩放为 100%',
+    clickLabelHint: '点击纸张上任意标签，可单独更换主题',
+    overrideCountBadge: (count) => `${count} 项自定义`,
+    resetAllOverrides: '恢复全部随机',
+    labelPopoverTitle: (num) => `标签 #${num}`,
+    labelFontMeta: (pt) => `字号 ${pt} pt`,
+    resetLabelTheme: '恢复自动随机',
+    closePopoverAria: '关闭标签主题选择器',
     pagerAria: '预览翻页导航',
     prevPageAria: '上一页',
     nextPageAria: '下一页',
@@ -557,12 +679,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     validationLabelNoFit: (lw, lh, paper, ori) =>
       `${lw} × ${lh} 厘米的标签无法排入 ${paper} ${ori} 可打印区域，请减小页边距或调整尺寸。`,
 
-    emptyTitle: '尚未输入姓名',
+    emptyPreviewCaption: '5 × 3.5 厘米可打印儿童姓名贴效果示例',
+    emptyTitle: '几秒内批量制作儿童姓名贴',
     emptyDesc:
-      '输入或粘贴来自 Excel / Google Sheets 的姓名列表。输入 1 个姓名默认自动生成 2 个标签，随时可自由调整份数。',
+      '粘贴来自微信、WhatsApp 或 Excel 的姓名列表。输入 1 个姓名默认自动生成 2 个不同主题的姓名贴，裁剪更省心。',
     emptyCta: '试用 12 个示例姓名',
+    emptyImportCta: '导入 CSV / TXT',
     invalidLayoutTitle: '无法显示排版',
-    invalidLayoutDesc: '请检查打印设置中的页边距、标签尺寸或纸张设置，确保每页至少能容纳 1 个标签。',
+    invalidLayoutDesc: '请在「高级设置」中检查页边距、标签尺寸或纸张设置，确保每页至少能容纳 1 个标签。',
     printTipPrefix: '精准打印提示：打印 PDF 文件时，请将打印缩放设为',
     printTipScale: '100% / 实际大小',
     printTipMiddle: '，以确保每个标签的物理尺寸精确为',

@@ -19,6 +19,11 @@ interface ConfigPanelProps {
   onResetLabelSize: () => void;
 }
 
+/**
+ * Progressive Disclosure Configuration Panel:
+ * - Card 1 ("Kertas & Tema"): always open with the 90%-use essentials (Paper, Orientation, Random/Single Kawaii Themes)
+ * - Card 2 ("Pengaturan Lanjutan"): collapsed by default with a crisp live summary of 5×3.5 cm, Margin, Gaps, and Font Mode
+ */
 export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   config,
   onUpdateConfig,
@@ -26,10 +31,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   onResetLabelSize,
 }) => {
   const { t } = useI18n();
-  const [settingsOpen, setSettingsOpen] = useState(true);
-  const [themesOpen, setThemesOpen] = useState(true);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const isCustomLabelSize = config.labelWidthCm !== 5 || config.labelHeightCm !== 3.5;
+  const overrideCount = Object.keys(config.themeOverrides ?? {}).length;
 
   const parseNum = (raw: string, fallback: number): number => {
     const parsed = Number(raw);
@@ -61,48 +66,41 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
     return config.customThemeIds.includes(themeId);
   };
 
+  const fontSummary =
+    config.fontSizeMode === 'auto' ? t.fontAutoShort : `${config.manualFontSizePt} pt`;
+
   return (
     <>
-      {/* Print & Layout Settings */}
-      <section className="panel" aria-labelledby="config-section-heading">
+      {/* Card 1: Everyday Essentials — Paper, Orientation & Kawaii Themes */}
+      <section className="panel" aria-labelledby="theme-section-heading">
         <div className="panel-header">
-          <button
-            type="button"
-            className="panel-toggle-trigger"
-            onClick={() => setSettingsOpen((prev) => !prev)}
-            aria-expanded={settingsOpen}
-          >
+          <div className="panel-title-group">
             <img
-              src="/icons/puffy/08_toggle_switch.png"
+              src="/icons/puffy/11_dice_roll.png"
               alt=""
               className="puffy-panel-icon"
               aria-hidden="true"
             />
-            <h2 id="config-section-heading" className="panel-title">
-              <ScrambleText text={t.printSettingsHeading} />
+            <h2 id="theme-section-heading" className="panel-title">
+              <ScrambleText text={t.paperAndThemeHeading} />
             </h2>
-            <ChevronDown
-              size={15}
-              className={`panel-chevron ${settingsOpen ? 'open' : ''}`}
-              aria-hidden="true"
-            />
-          </button>
+          </div>
 
-          {isCustomLabelSize && (
+          {config.themeMode === 'random' && (
             <button
-              id="btn-reset-label-size"
+              id="btn-shuffle-themes"
               type="button"
-              className="btn btn-ghost"
-              onClick={onResetLabelSize}
-              title={t.resetLabelSizeTooltip}
+              className="btn btn-shuffle"
+              onClick={onShuffleThemes}
+              title={t.reshuffleTooltip}
             >
-              <RotateCcw size={13} />
-              <ScrambleText text={t.resetLabelSize} />
+              <Shuffle size={14} />
+              <ScrambleText text={t.reshuffle} />
             </button>
           )}
         </div>
 
-        <div className={`panel-body ${settingsOpen ? '' : 'panel-body-collapsed'}`}>
+        <div className="panel-body">
           {/* Paper & Orientation */}
           <div className="config-section">
             <div className="config-section-title">
@@ -141,6 +139,167 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
             </div>
           </div>
 
+          {/* Kawaii Kids Nametag Themes */}
+          <div className="config-section">
+            <div className="config-section-title">
+              <span>
+                <ScrambleText text={t.themesHeading} />
+              </span>
+              {overrideCount > 0 && (
+                <button
+                  id="btn-reset-all-overrides"
+                  type="button"
+                  className="btn-link-subtle"
+                  onClick={() => onUpdateConfig({ themeOverrides: {} })}
+                >
+                  <ScrambleText text={`${t.resetAllOverrides} (${overrideCount})`} />
+                </button>
+              )}
+            </div>
+
+            <div className="segmented-control" role="group" aria-label={t.themeModeAria}>
+              {(
+                [
+                  { id: 'random', label: t.themeModeRandom },
+                  { id: 'single', label: t.themeModeSingle },
+                ] as { id: ThemeMode; label: string }[]
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  id={`btn-theme-mode-${opt.id}`}
+                  type="button"
+                  className={`segmented-btn ${config.themeMode === opt.id ? 'active' : ''}`}
+                  onClick={() => onUpdateConfig({ themeMode: opt.id })}
+                >
+                  <ScrambleText text={opt.label} />
+                </button>
+              ))}
+            </div>
+
+            {config.themeMode === 'random' && (
+              <div className="segmented-control" role="group" aria-label={t.themePoolAria}>
+                {(
+                  [
+                    { id: 'all', label: t.poolAll },
+                    { id: 'template', label: t.poolTemplate },
+                    { id: 'custom', label: t.poolCustom },
+                  ] as { id: ThemePoolPreset; label: string }[]
+                ).map((preset) => (
+                  <button
+                    key={preset.id}
+                    id={`btn-pool-${preset.id}`}
+                    type="button"
+                    className={`segmented-btn ${config.themePool === preset.id ? 'active' : ''}`}
+                    onClick={() => onUpdateConfig({ themePool: preset.id })}
+                  >
+                    <ScrambleText text={preset.label} />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="theme-grid" role="list" aria-label={t.themeGridAria}>
+              {NAMETAG_THEMES.map((theme) => {
+                const isSelected =
+                  config.themeMode === 'single'
+                    ? config.selectedThemeId === theme.id
+                    : isThemeActiveInRandom(theme.id);
+                const localizedThemeName = t.themeNames[theme.id] ?? theme.name;
+
+                return (
+                  <button
+                    key={theme.id}
+                    id={`btn-theme-${theme.id}`}
+                    type="button"
+                    className={`theme-chip ${isSelected ? 'selected' : 'dimmed'}`}
+                    onClick={() => {
+                      if (config.themeMode === 'single') {
+                        onUpdateConfig({ selectedThemeId: theme.id });
+                      } else {
+                        toggleCustomTheme(theme.id);
+                      }
+                    }}
+                    title={
+                      config.themeMode === 'single'
+                        ? t.useThemeTooltip(localizedThemeName)
+                        : t.toggleThemeTooltip(localizedThemeName)
+                    }
+                  >
+                    <span className="theme-swatch" style={{ backgroundColor: theme.frameColor }}>
+                      <span
+                        className="theme-swatch-inner"
+                        style={{ border: `1px solid ${theme.innerBorderColor}` }}
+                        dangerouslySetInnerHTML={
+                          theme.hasIcon ? { __html: theme.iconSvg } : undefined
+                        }
+                      />
+                    </span>
+                    <span className="theme-chip-name">
+                      <ScrambleText text={localizedThemeName} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Card 2: Progressive Disclosure — Advanced Print Settings (collapsed by default) */}
+      <section className="panel" aria-labelledby="config-section-heading">
+        <div className={`panel-header ${advancedOpen ? '' : 'panel-header-clean'}`}>
+          <button
+            id="btn-toggle-advanced"
+            type="button"
+            className="panel-toggle-trigger advanced-trigger"
+            onClick={() => setAdvancedOpen((prev) => !prev)}
+            aria-expanded={advancedOpen}
+          >
+            <img
+              src="/icons/puffy/08_toggle_switch.png"
+              alt=""
+              className="puffy-panel-icon"
+              aria-hidden="true"
+            />
+            <span className="advanced-heading-col">
+              <h2 id="config-section-heading" className="panel-title">
+                <ScrambleText text={t.advancedSettingsHeading} />
+              </h2>
+              {!advancedOpen && (
+                <span className="advanced-summary">
+                  <ScrambleText
+                    text={t.advancedSummary(
+                      config.labelWidthCm,
+                      config.labelHeightCm,
+                      config.marginMm,
+                      fontSummary
+                    )}
+                  />
+                </span>
+              )}
+            </span>
+            <ChevronDown
+              size={16}
+              className={`panel-chevron ${advancedOpen ? 'open' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {advancedOpen && isCustomLabelSize && (
+            <button
+              id="btn-reset-label-size"
+              type="button"
+              className="btn btn-ghost"
+              onClick={onResetLabelSize}
+              title={t.resetLabelSizeTooltip}
+            >
+              <RotateCcw size={13} />
+              <ScrambleText text={t.resetLabelSize} />
+            </button>
+          )}
+        </div>
+
+        <div className={`panel-body ${advancedOpen ? '' : 'panel-body-collapsed'}`}>
           {/* Label Physical Dimensions */}
           <div className="config-section">
             <div className="config-section-title">
@@ -306,133 +465,6 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 <span className="font-pt-badge">{config.manualFontSizePt} pt</span>
               </div>
             )}
-          </div>
-        </div>
-      </section>
-
-      {/* Kawaii Kids Nametag Theme Randomizer & Selector */}
-      <section className="panel" aria-labelledby="theme-section-heading">
-        <div className="panel-header">
-          <button
-            type="button"
-            className="panel-toggle-trigger"
-            onClick={() => setThemesOpen((prev) => !prev)}
-            aria-expanded={themesOpen}
-          >
-            <img
-              src="/icons/puffy/11_dice_roll.png"
-              alt=""
-              className="puffy-panel-icon"
-              aria-hidden="true"
-            />
-            <h2 id="theme-section-heading" className="panel-title">
-              <ScrambleText text={t.themesHeading} />
-            </h2>
-            <ChevronDown
-              size={15}
-              className={`panel-chevron ${themesOpen ? 'open' : ''}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          {config.themeMode === 'random' && (
-            <button
-              id="btn-shuffle-themes"
-              type="button"
-              className="btn btn-shuffle"
-              onClick={onShuffleThemes}
-              title={t.reshuffleTooltip}
-            >
-              <Shuffle size={14} />
-              <ScrambleText text={t.reshuffle} />
-            </button>
-          )}
-        </div>
-
-        <div className={`panel-body ${themesOpen ? '' : 'panel-body-collapsed'}`}>
-          <div className="segmented-control" role="group" aria-label={t.themeModeAria}>
-            {(
-              [
-                { id: 'random', label: t.themeModeRandom },
-                { id: 'single', label: t.themeModeSingle },
-              ] as { id: ThemeMode; label: string }[]
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                id={`btn-theme-mode-${opt.id}`}
-                type="button"
-                className={`segmented-btn ${config.themeMode === opt.id ? 'active' : ''}`}
-                onClick={() => onUpdateConfig({ themeMode: opt.id })}
-              >
-                <ScrambleText text={opt.label} />
-              </button>
-            ))}
-          </div>
-
-          {config.themeMode === 'random' && (
-            <div className="segmented-control" role="group" aria-label={t.themePoolAria}>
-              {(
-                [
-                  { id: 'all', label: t.poolAll },
-                  { id: 'template', label: t.poolTemplate },
-                  { id: 'custom', label: t.poolCustom },
-                ] as { id: ThemePoolPreset; label: string }[]
-              ).map((preset) => (
-                <button
-                  key={preset.id}
-                  id={`btn-pool-${preset.id}`}
-                  type="button"
-                  className={`segmented-btn ${config.themePool === preset.id ? 'active' : ''}`}
-                  onClick={() => onUpdateConfig({ themePool: preset.id })}
-                >
-                  <ScrambleText text={preset.label} />
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="theme-grid" role="list" aria-label={t.themeGridAria}>
-            {NAMETAG_THEMES.map((theme) => {
-              const isSelected =
-                config.themeMode === 'single'
-                  ? config.selectedThemeId === theme.id
-                  : isThemeActiveInRandom(theme.id);
-              const localizedThemeName = t.themeNames[theme.id] ?? theme.name;
-
-              return (
-                <button
-                  key={theme.id}
-                  id={`btn-theme-${theme.id}`}
-                  type="button"
-                  className={`theme-chip ${isSelected ? 'selected' : 'dimmed'}`}
-                  onClick={() => {
-                    if (config.themeMode === 'single') {
-                      onUpdateConfig({ selectedThemeId: theme.id });
-                    } else {
-                      toggleCustomTheme(theme.id);
-                    }
-                  }}
-                  title={
-                    config.themeMode === 'single'
-                      ? t.useThemeTooltip(localizedThemeName)
-                      : t.toggleThemeTooltip(localizedThemeName)
-                  }
-                >
-                  <span className="theme-swatch" style={{ backgroundColor: theme.frameColor }}>
-                    <span
-                      className="theme-swatch-inner"
-                      style={{ border: `1px solid ${theme.innerBorderColor}` }}
-                      dangerouslySetInnerHTML={
-                        theme.hasIcon ? { __html: theme.iconSvg } : undefined
-                      }
-                    />
-                  </span>
-                  <span className="theme-chip-name">
-                    <ScrambleText text={localizedThemeName} />
-                  </span>
-                </button>
-              );
-            })}
           </div>
         </div>
       </section>

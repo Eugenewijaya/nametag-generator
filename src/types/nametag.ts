@@ -27,6 +27,8 @@ export interface PrintConfig {
   fontSizeMode: FontSizeMode;
   /** Manual font size in pt (used when fontSizeMode === 'manual') */
   manualFontSizePt: number;
+  /** Include hairline outer cut guides in exported PDF for easier scissor/cutter trimming */
+  includeCutLines: boolean;
   /** Randomize themes across labels or use one specific theme */
   themeMode: ThemeMode;
   /** Which pool of themes to draw from in random mode */
@@ -35,6 +37,8 @@ export interface PrintConfig {
   customThemeIds: string[];
   /** Selected theme ID when themeMode === 'single' */
   selectedThemeId: string;
+  /** Optional per-label manual theme overrides keyed by 0-based label index */
+  themeOverrides: Record<number, string>;
   /** Seed for deterministic random theme assignment across preview/PDF/DOCX */
   shuffleSeed: number;
 }
@@ -102,6 +106,7 @@ export interface PlacedLabel {
   index: number;
   name: string;
   theme: NametagTheme;
+  isThemeOverridden: boolean;
   row: number;
   col: number;
   xMm: number;

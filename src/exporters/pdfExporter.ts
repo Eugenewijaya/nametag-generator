@@ -82,6 +82,15 @@ export async function generatePdfBlob(
       doc.setFillColor(fr, fg, fb);
       doc.roundedRect(xMm, yMm, widthMm, heightMm, geom.outerRadiusMm, geom.outerRadiusMm, 'F');
 
+      // 1b. Optional subtle hairline outer cut guide for clean scissor / paper-cutter trimming
+      if (config.includeCutLines) {
+        doc.setDrawColor(180, 188, 200);
+        doc.setLineWidth(0.16);
+        doc.setLineDashPattern([1.2, 1.0], 0);
+        doc.rect(xMm, yMm, widthMm, heightMm, 'S');
+        doc.setLineDashPattern([], 0);
+      }
+
       // 2. Inner white rounded card with colored accent border
       const [br, bg, bb] = hexToRgb(theme.innerBg);
       const [sr, sg, sb] = hexToRgb(theme.innerBorderColor);
@@ -188,4 +197,39 @@ export async function exportLayoutToPdf(
   const { blob, filename } = await generatePdfBlob(layout, config);
   triggerFileDownload(blob, filename);
   return filename;
+}
+
+/**
+ * Generates the exact millimeter PDF and opens the browser's print dialog directly
+ * (falls back to opening the PDF blob in a new tab if blocked).
+ */
+export async function printLayoutPdf(
+  layout: DocumentLayout,
+  config: PrintConfig
+): Promise<void> {
+  const { blob } = await generatePdfBlob(layout, config);
+  const url = URL.createObjectURL(blob);
+
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  iframe.src = url;
+
+  document.body.appendChild(iframe);
+  iframe.onload = () => {
+    try {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    } catch {
+      window.open(url, '_blank', 'noopener');
+    }
+    setTimeout(() => {
+      iframe.remove();
+      URL.revokeObjectURL(url);
+    }, 60_000);
+  };
 }

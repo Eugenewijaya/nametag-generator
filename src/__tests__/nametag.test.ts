@@ -8,6 +8,12 @@ import {
   DEFAULT_PRINT_CONFIG,
   parseNames,
 } from '../engine/layout';
+import {
+  cleanWhatsAppAndFormatNames,
+  deduplicateNamesText,
+  findDuplicateNames,
+  parseCsvOrTextFile,
+} from '../engine/nameTools';
 import { generateDocxBlob } from '../exporters/docxExporter';
 import { generatePdfBlob } from '../exporters/pdfExporter';
 import { SUPPORTED_LOCALES, TRANSLATIONS } from '../i18n/translations';
@@ -366,3 +372,51 @@ describe('Multi-Language Support (ID, EN, Simplified Chinese)', () => {
     expect(tinyLabel.issues.some((i) => i.code === 'min_label_size')).toBe(true);
   });
 });
+
+describe('Smart Name Tools (WhatsApp Cleaner, Duplicates, CSV Import) & Per-Label Override', () => {
+  it('strips WhatsApp numbering/bullets and applies smart Title Case without breaking mixed case or CJK', () => {
+    const messy = `
+      1. andi pratama
+      2) BUDI SANTOSO
+      - Citra McDonald
+      • 陈小明
+      [5] dewi   anggraini
+    `;
+    const res = cleanWhatsAppAndFormatNames(messy);
+    expect(res.changed).toBe(true);
+    expect(res.lineCount).toBe(5);
+    expect(res.cleanedText.split('\n')).toEqual([
+      'Andi Pratama',
+      'Budi Santoso',
+      'Citra McDonald',
+      '陈小明',
+      'Dewi Anggraini',
+    ]);
+  });
+
+  it('detects and removes duplicate names case-insensitively while preserving order', () => {
+    const raw = 'Andi\nBudi\nandi\nCitra\nBUDI';
+    const dup = findDuplicateNames(parseNames(raw));
+    expect(dup.extraCount).toBe(2);
+    expect(dup.duplicateNames).toEqual(['andi', 'BUDI']);
+    expect(deduplicateNamesText(raw)).toBe('Andi\nBudi\nCitra');
+  });
+
+  it('imports CSV rosters with No,Nama headers and semicolon delimiters cleanly', () => {
+    const csv = 'No;Nama Lengkap;Kelas\n1;Andi Pratama;1A\n2;"Budi Santoso";1A\n3;Citra Maharani;1B';
+    expect(parseCsvOrTextFile(csv)).toEqual(['Andi Pratama', 'Budi Santoso', 'Citra Maharani']);
+  });
+
+  it('applies per-label manual theme overrides without altering sibling labels', () => {
+    const cfg: PrintConfig = {
+      ...DEFAULT_PRINT_CONFIG,
+      themeOverrides: { 1: 'happy-dino' },
+    };
+    const layout = buildDocumentLayout(['Andi'], cfg);
+    expect(layout.totalLabels).toBe(2);
+    expect(layout.pages[0].labels[0].isThemeOverridden).toBe(false);
+    expect(layout.pages[0].labels[1].isThemeOverridden).toBe(true);
+    expect(layout.pages[0].labels[1].theme.id).toBe('happy-dino');
+  });
+});
+
